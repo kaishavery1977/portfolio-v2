@@ -75,7 +75,7 @@ h1,h2,h3{font-family:var(--disp)}
 .film-progress i{display:block;width:100%;height:100%;background:linear-gradient(180deg,#C9A86A,#C97E63);transform-origin:top;transform:scaleY(0)}
 
 /* reveal */
-.reveal{opacity:0;transform:translateY(36px);filter:blur(6px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease)}
+.reveal{opacity:0;transform:translateY(36px);filter:blur(3px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease)}
 .reveal.in{opacity:1;transform:none;filter:none}
 
 /* ================= nav ================= */
@@ -207,10 +207,10 @@ main section{padding:110px 0 0}
 #intro.play .act-cards{animation:cineCards 8s var(--ease2) forwards}
 #intro.play .act-final{animation:cineFinal 8s var(--ease2) forwards}
 #intro.play .act-stats{animation:cineStats 8s var(--ease2) forwards}
-@keyframes cineLogo{0%{opacity:0;transform:scale(1.04);filter:blur(8px)}8%{opacity:1;transform:none;filter:none}30%{opacity:1}36%{opacity:0;transform:translateY(-26px) scale(.97);filter:blur(7px)}100%{opacity:0;visibility:hidden}}
-@keyframes cineCards{0%,33%{opacity:0;transform:translateY(40px) scale(.97);filter:blur(8px)}41%{opacity:1;transform:none;filter:none}58%{opacity:1}64%{opacity:0;transform:translateY(-32px) scale(.97);filter:blur(7px)}100%{opacity:0;visibility:hidden}}
-@keyframes cineFinal{0%,56%{opacity:0;transform:scale(1.05);filter:blur(9px)}63%{opacity:1;transform:none;filter:none}76%{opacity:1}82%{opacity:0;transform:translateY(-24px) scale(.98);filter:blur(7px)}100%{opacity:0;visibility:hidden}}
-@keyframes cineStats{0%,78%{opacity:0;transform:translateY(28px);filter:blur(8px)}84%{opacity:1;transform:none;filter:none}100%{opacity:1}}
+@keyframes cineLogo{0%{opacity:0;transform:scale(1.04);filter:blur(0px)}8%{opacity:1;transform:none;filter:none}30%{opacity:1}36%{opacity:0;transform:translateY(-26px) scale(.97);filter:blur(0px)}100%{opacity:0;visibility:hidden}}
+@keyframes cineCards{0%,33%{opacity:0;transform:translateY(40px) scale(.97);filter:blur(0px)}41%{opacity:1;transform:none;filter:none}58%{opacity:1}64%{opacity:0;transform:translateY(-32px) scale(.97);filter:blur(0px)}100%{opacity:0;visibility:hidden}}
+@keyframes cineFinal{0%,56%{opacity:0;transform:scale(1.05);filter:blur(0px)}63%{opacity:1;transform:none;filter:none}76%{opacity:1}82%{opacity:0;transform:translateY(-24px) scale(.98);filter:blur(0px)}100%{opacity:0;visibility:hidden}}
+@keyframes cineStats{0%,78%{opacity:0;transform:translateY(28px);filter:blur(0px)}84%{opacity:1;transform:none;filter:none}100%{opacity:1}}
 .intro-mark{
   width:88px;height:88px;border-radius:24px;display:flex;align-items:center;justify-content:center;margin-bottom:22px;
   background:linear-gradient(145deg,#e8cf9a,#A87F4F);font-family:var(--disp);font-size:42px;color:#171008;font-weight:700;
@@ -232,7 +232,7 @@ main section{padding:110px 0 0}
 .cine-card.c1{--r:-2deg;animation-delay:3.1s}
 .cine-card.c2{--r:0deg;animation-delay:3.45s}
 .cine-card.c3{--r:2deg;animation-delay:3.8s}
-@keyframes cineCard{from{opacity:0;transform:translateY(64px) rotate(var(--r,0deg)) scale(.93);filter:blur(7px)}to{opacity:1;transform:rotate(var(--r,0deg));filter:blur(0)}}
+@keyframes cineCard{from{opacity:0;transform:translateY(64px) rotate(var(--r,0deg)) scale(.93);filter:blur(0px)}to{opacity:1;transform:rotate(var(--r,0deg));filter:blur(0)}}
 .cine-cards-head{margin:0 0 18px;font-family:var(--mono);letter-spacing:.4em;font-size:11px;font-weight:700;color:var(--gold)}
 .cine-big{font-family:var(--disp);font-size:clamp(30px,6.4vw,68px);font-weight:700;line-height:1.12;margin:0;text-transform:uppercase}
 .cine-big .w2line{display:block}
@@ -309,7 +309,7 @@ main section{padding:110px 0 0}
   position:absolute;right:12px;bottom:12px;pointer-events:none;
   font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;color:#fff;
   background:rgba(0,0,0,.62);border:1px solid var(--glass-brd);padding:6px 11px;border-radius:999px;
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
 }
 .reel-panel:nth-child(2){--tint:#ecd9ab}
 .reel-panel:nth-child(3){--tint:#C9D8BF}
@@ -1134,7 +1134,7 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
     function frame(ts){
       if (start === null) start = ts;
       var p = Math.min(1, (ts - start) / durMs);
-      var done = Math.floor(p * finalText.length);
+      var done = Math.floor((1 - Math.pow(1 - p, 2)) * finalText.length);
       var out = finalText.slice(0, done);
       for (var i = done; i < finalText.length; i++) {
         out += finalText[i] === " " ? " " : chars[Math.floor(Math.random() * chars.length)];
@@ -1274,7 +1274,7 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
       introStart = performance.now();
       intro.classList.add("play");
       /* name scramble resolves as Act 1 settles */
-      introTimers.push(setTimeout(function(){ scrambleText(nameEl, "KAIS HAVERY", 1500 * CUE_SCALE, intro); }, 650 * CUE_SCALE));
+      introTimers.push(setTimeout(function(){ scrambleText(nameEl, "KAIS HAVERY", 1000 * CUE_SCALE, intro); }, 500 * CUE_SCALE));
       (function tickTc(){
         if (!intro.parentNode || !tcEl) return;
         var elapsed = performance.now() - introStart;
