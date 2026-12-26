@@ -176,7 +176,7 @@ nav.nav-hidden{transform:translateY(-105%)}
 
 /* section scaffolding */
 main section{padding:110px 0 0}
-.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:40px}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:40px;flex-wrap:wrap}
 .sec-idx{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.1em}
 .sec-head h2{font-size:clamp(30px,4.4vw,52px);margin:0;font-weight:600;letter-spacing:-.01em;line-height:1.05}
 .sec-head .bar{flex:1;height:1px;min-width:50px;background:linear-gradient(90deg,var(--line2),transparent);align-self:center}
@@ -1512,17 +1512,21 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
     var b = media.querySelector(".demo-badge");
     if (b) b.textContent = playing ? "❚❚ PLAYING" : "▶ DEMO";
   }
+  var playingMedia = null;
   function playMedia(media){
     var v = media.querySelector("video");
     if (!v || manualHold[media.dataset.key]) return;
+    if (playingMedia && playingMedia !== media) pauseMedia(playingMedia);
     var p = v.play();
     if (p && p.catch) p.catch(function(){});
     setMediaBadge(media, true);
+    playingMedia = media;
   }
   function pauseMedia(media){
     var v = media.querySelector("video");
     if (v && !v.paused) v.pause();
     setMediaBadge(media, false);
+    if (playingMedia === media) playingMedia = null;
   }
   medias.forEach(function(media, i){
     media.dataset.key = i;
