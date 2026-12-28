@@ -28,6 +28,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="preload" href="assets/poster-artvault.jpg" as="image" fetchpriority="high">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <noscript><style>#intro{display:none!important}</style></noscript>
 <style>
 /* ================= V2 tokens & base ================= */
@@ -590,11 +591,25 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
   .reel-panel{scroll-snap-align:start}
 }
 
+/* voxel companion stage (hero) */
+.voxel-stage{
+  position:relative;margin-top:26px;height:340px;border-radius:20px;overflow:hidden;cursor:pointer;
+  border:1px solid var(--line);
+  background:radial-gradient(620px 300px at 50% 0%,rgba(201,168,106,.12),transparent 70%),linear-gradient(180deg,#171208,#0B0A08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 24px 50px rgba(0,0,0,.45);
+}
+.voxel-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.voxel-stage:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+.voxel-caption{position:absolute;left:14px;bottom:12px;margin:0;font-size:9.5px;letter-spacing:.24em;color:var(--mut);pointer-events:none}
+.voxel-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--mut)}
+.voxel-fallback[hidden]{display:none}
+@media (max-width:640px){.voxel-stage{height:280px}}
+
 /* print */
 @media print{
   @page{margin:14mm}
   body{background:#fff!important;color:#171008!important}
-  nav,#intro,#glow,#aurora,.grain,.vignette,.film-progress,.orb,.foot-link,.demo-badge,.cert-tabs,#certHoverImg,.reel-ui,.marquee{display:none!important}
+  nav,#intro,#glow,#aurora,.grain,.vignette,.film-progress,.orb,.foot-link,.demo-badge,.cert-tabs,#certHoverImg,.reel-ui,.marquee,.voxel-stage{display:none!important}
   body.intro-locked{overflow:visible}
   .wrap{max-width:none;padding:0}
   .hero{min-height:0;padding-top:0}
@@ -698,6 +713,11 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
           <a class="btn btn-primary magnetic" href="#projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m0 0-6-6m6 6 6-6"/></svg>Explore my work</a>
           <a class="btn btn-ghost magnetic" href="https://github.com/kaishavery1977/tictactoe-online/releases/download/v1.0.1/TicTacToe3D-NeonFuture.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download TicTacToe APK</a>
           <a class="btn btn-ghost magnetic" href="https://www.linkedin.com/in/kais-havery" target="_blank" rel="noopener">LinkedIn<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+        </div>
+        <div class="voxel-stage" id="voxelStage" role="button" tabindex="0" aria-label="Make the voxel miner jump">
+          <canvas id="voxelCanvas" aria-hidden="true"></canvas>
+          <div class="voxel-fallback" id="voxelFallback" hidden><span>VOXEL COMPANION</span></div>
+          <p class="voxel-caption mono" aria-hidden="true">CLICK THE MINER</p>
         </div>
       </div>
     </div>
@@ -1737,6 +1757,22 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
       glow.style.top = e.clientY + "px";
     }, {passive: true});
   } else if (glow) { glow.style.display = "none"; }
+
+  /* voxel companion: pop sound on trick + lazy 3D boot when stage appears */
+  window.addEventListener("voxel:interact", function(){
+    if (enabled && ensureCtx()) tone(520, 0.12, "square", 0.07, 0, 190);
+  });
+  var voxelStageEl = document.getElementById("voxelStage");
+  if (voxelStageEl && window.__voxelBoot) {
+    if ("IntersectionObserver" in window) {
+      var vio = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting) { vio.disconnect(); window.__voxelBoot(); }
+        });
+      }, {threshold: 0.15});
+      vio.observe(voxelStageEl);
+    } else window.__voxelBoot();
+  }
 
   /* UI sounds */
   document.querySelectorAll(".sfx").forEach(function(el){
