@@ -1039,6 +1039,372 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
 </div>
 
 <script>
+/* Voxel companion: lazy-booted Three.js scene (procedural voxel miner on a
+   floating island). Loaded only after the intro, paused off-screen, static
+   single frame under reduced motion, graceful fallback without WebGL. */
+window.__voxelBoot = function(){
+  if (window.__voxelBooted) return;
+  window.__voxelBooted = true;
+  var stage = document.getElementById("voxelStage");
+  var canvas = document.getElementById("voxelCanvas");
+  var fallback = document.getElementById("voxelFallback");
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function showFallback(){
+    if (fallback) fallback.hidden = false;
+    if (canvas) canvas.style.display = "none";
+  }
+  if (!stage || !canvas) return;
+  import("three").then(function(THREE){
+    try { initVoxel(THREE); } catch (e) { showFallback(); }
+  }).catch(showFallback);
+
+  function initVoxel(THREE){
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+    } catch (e) { showFallback(); return; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(38, 1.4, 0.1, 60);
+    var CAM_BASE = new THREE.Vector3(4.6, 3.4, 5.8);
+    camera.position.copy(CAM_BASE);
+
+    /* ---- procedural pixel textures ---- */
+    function cnv(draw){
+      var c = document.createElement("canvas");
+      c.width = c.height = 64;
+      draw(c.getContext("2d"));
+      var t = new THREE.CanvasTexture(c);
+      t.magFilter = THREE.NearestFilter;
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+    function speckle(g, base, cols, n){
+      g.fillStyle = base; g.fillRect(0, 0, 64, 64);
+      for (var i = 0; i < n; i++) {
+        g.fillStyle = cols[Math.floor(Math.random() * cols.length)];
+        var s = 4 * (1 + Math.floor(Math.random() * 2));
+        g.fillRect(Math.floor(Math.random() * 16) * 4, Math.floor(Math.random() * 16) * 4, s, s);
+      }
+    }
+    var grassTopT = cnv(function(g){ speckle(g, "#79b657", ["#6aa84c", "#8ac66a", "#5d9c42", "#84bf60"], 260); });
+    var dirtT = cnv(function(g){ speckle(g, "#8a5f3c", ["#7a5233", "#9a6c44", "#6f4a2e", "#a57a4f"], 280); });
+    var grassSideT = cnv(function(g){
+      speckle(g, "#8a5f3c", ["#7a5233", "#9a6c44", "#6f4a2e"], 200);
+      g.fillStyle = "#79b657"; g.fillRect(0, 0, 64, 16);
+      for (var x = 0; x < 64; x += 4) {
+        g.fillStyle = Math.random() < 0.5 ? "#6aa84c" : "#5d9c42";
+        g.fillRect(x, 14, 4, 3 + Math.floor(Math.random() * 8));
+      }
+    });
+    var stoneT = cnv(function(g){ speckle(g, "#7d7d7d", ["#6e6e6e", "#8c8c8c", "#636363"], 260); });
+    var skinT = cnv(function(g){ speckle(g, "#d9a066", ["#d29a5e", "#e2ab72", "#c98e5f"], 50); });
+    var hairT = cnv(function(g){ speckle(g, "#4a3520", ["#3d2c19", "#574026"], 160); });
+    var shirtT = cnv(function(g){ speckle(g, "#2fa8a0", ["#2a9a92", "#35b8ad", "#278a83"], 140); });
+    var pantsT = cnv(function(g){ speckle(g, "#3b4a8f", ["#34427e", "#43539e", "#2f3a74"], 140); });
+    var shoeT = cnv(function(g){ speckle(g, "#4c4c4c", ["#424242", "#585858"], 120); });
+    function faceTex(blink){
+      return cnv(function(g){
+        speckle(g, "#d9a066", ["#d29a5e", "#e2ab72"], 40);
+        g.fillStyle = "#4a3520"; g.fillRect(0, 0, 64, 13); /* hair fringe */
+        g.fillRect(14, 25, 14, 4); g.fillRect(36, 25, 14, 4); /* brows */
+        if (!blink) {
+          g.fillStyle = "#ffffff"; g.fillRect(16, 31, 12, 9); g.fillRect(36, 31, 12, 9);
+          g.fillStyle = "#33437c"; g.fillRect(21, 33, 5, 6); g.fillRect(41, 33, 5, 6);
+        } else {
+          g.fillStyle = "#3a2a18"; g.fillRect(16, 35, 12, 3); g.fillRect(36, 35, 12, 3);
+        }
+        g.fillStyle = "#b97f4e"; g.fillRect(30, 41, 4, 6); /* nose */
+        g.fillStyle = "#7a4a2a"; g.fillRect(26, 52, 12, 4); /* mouth */
+      });
+    }
+    var faceOpenT = faceTex(false), faceBlinkT = faceTex(true);
+
+    function lam(map){ return new THREE.MeshLambertMaterial({ map: map }); }
+    var grassTopM = lam(grassTopT), grassSideM = lam(grassSideT), dirtM = lam(dirtT), stoneM = lam(stoneT);
+    var skinM = lam(skinT), hairM = lam(hairT), shirtM = lam(shirtT), pantsM = lam(pantsT), shoeM = lam(shoeT);
+
+    /* ---- lights ---- */
+    scene.add(new THREE.HemisphereLight(0xfff2d8, 0x2a2118, 0.85));
+    var sun = new THREE.DirectionalLight(0xffe9c4, 1.15);
+    sun.position.set(4, 8, 3);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -4; sun.shadow.camera.right = 4;
+    sun.shadow.camera.top = 4; sun.shadow.camera.bottom = -4;
+    scene.add(sun);
+
+    /* ---- floating island ---- */
+    var island = new THREE.Group();
+    var blockGeo = new THREE.BoxGeometry(1, 1, 1);
+    var grassMats = [grassSideM, grassSideM, grassTopM, dirtM, grassSideM, grassSideM];
+    function addBlock(x, y, z, mats){
+      var m = new THREE.Mesh(blockGeo, mats);
+      m.position.set(x, y, z);
+      m.castShadow = true; m.receiveShadow = true;
+      island.add(m);
+      return m;
+    }
+    for (var gx = -2; gx <= 2; gx++) {
+      for (var gz = -2; gz <= 2; gz++) {
+        var dist = Math.sqrt(gx * gx + gz * gz);
+        if (dist > 2.65) continue;
+        addBlock(gx, 0, gz, grassMats);
+        if (dist < 2.3 && Math.random() < 0.88) addBlock(gx, -1, gz, dirtM);
+        if (dist < 1.6 && Math.random() < 0.65) addBlock(gx, -2, gz, Math.random() < 0.5 ? dirtM : stoneM);
+      }
+    }
+    addBlock(0, -3, 0, stoneM);
+    addBlock(0, -4, 0, stoneM);
+    scene.add(island);
+
+    /* torches */
+    var flameM = new THREE.MeshBasicMaterial({ color: 0xffb347 });
+    var stickM = lam(cnv(function(g){ speckle(g, "#6b4a2f", ["#5d3f28", "#7a5537"], 120); }));
+    var torches = [];
+    [[-1.7, -1.25], [1.85, -1.0]].forEach(function(pos){
+      var grp = new THREE.Group();
+      var stick = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.55, 0.13), stickM);
+      stick.position.y = 0.28; stick.castShadow = true;
+      var flame = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.2), flameM);
+      flame.position.y = 0.68;
+      var light = new THREE.PointLight(0xffa94d, 0.6, 6, 2);
+      light.position.y = 0.85;
+      grp.add(stick); grp.add(flame); grp.add(light);
+      grp.position.set(pos[0], 0.5, pos[1]);
+      scene.add(grp);
+      torches.push({ flame: flame, light: light, ph: Math.random() * 10 });
+    });
+
+    /* orbiting debris blocks */
+    var debris = [];
+    for (var di = 0; di < 5; di++) {
+      var dm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28),
+        [grassSideM, dirtM, stoneM][di % 3]);
+      dm.castShadow = true;
+      scene.add(dm);
+      debris.push({ mesh: dm, r: 2.5 + Math.random() * 0.9, h: 0.9 + Math.random() * 1.1,
+        sp: 0.12 + Math.random() * 0.12, ph: Math.random() * Math.PI * 2 });
+    }
+
+    /* ---- character (blocky miner) ---- */
+    var charGroup = new THREE.Group();
+    var CHAR_Y = 0.5, CHAR_BASE_ROT = 0.55;
+    charGroup.position.set(0.3, CHAR_Y, 0.3);
+    charGroup.rotation.y = CHAR_BASE_ROT;
+
+    function part(w, h, d, mat){
+      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.castShadow = true;
+      return m;
+    }
+    /* legs (pivots at hip) */
+    function makeLeg(sideX){
+      var pivot = new THREE.Group();
+      pivot.position.set(sideX, 0.72, 0);
+      var leg = part(0.38, 0.72, 0.42, pantsM);
+      leg.position.y = -0.36;
+      var shoe = part(0.4, 0.16, 0.52, shoeM);
+      shoe.position.set(0, -0.64, 0.05);
+      pivot.add(leg); pivot.add(shoe);
+      return pivot;
+    }
+    var legL = makeLeg(-0.21), legR = makeLeg(0.21);
+    /* torso */
+    var torso = part(0.92, 0.78, 0.48, shirtM);
+    torso.position.y = 0.72 + 0.39;
+    /* arms (pivots at shoulder): sleeve + hand */
+    function makeArm(sideX){
+      var pivot = new THREE.Group();
+      pivot.position.set(sideX, 1.47, 0);
+      var sleeve = part(0.34, 0.55, 0.42, shirtM);
+      sleeve.position.y = -0.275;
+      var hand = part(0.34, 0.26, 0.42, skinM);
+      hand.position.y = -0.68;
+      pivot.add(sleeve); pivot.add(hand);
+      return pivot;
+    }
+    var armL = makeArm(-0.63), armR = makeArm(0.63);
+    /* head (pivot at neck) */
+    var headPivot = new THREE.Group();
+    headPivot.position.set(0, 1.5, 0);
+    var faceMat = new THREE.MeshLambertMaterial({ map: faceOpenT });
+    var headMats = [skinM, skinM, hairM, skinM, faceMat, hairM];
+    var head = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.92, 0.94), headMats);
+    head.position.y = 0.46;
+    head.castShadow = true;
+    headPivot.add(head);
+
+    charGroup.add(legL); charGroup.add(legR); charGroup.add(torso);
+    charGroup.add(armL); charGroup.add(armR); charGroup.add(headPivot);
+    scene.add(charGroup);
+
+    /* particle burst pool */
+    var burstCols = [0xc9a86a, 0x8fa98f, 0xc97e63, 0xe8dcc0];
+    var burstPool = [];
+    for (var bi = 0; bi < 24; bi++) {
+      var bm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1),
+        new THREE.MeshBasicMaterial({ color: burstCols[bi % 4] }));
+      bm.visible = false;
+      scene.add(bm);
+      burstPool.push({ mesh: bm, vel: new THREE.Vector3(), life: 1 });
+    }
+    function burst(){
+      burstPool.forEach(function(p){
+        p.life = 0;
+        p.mesh.visible = true;
+        p.mesh.position.set(charGroup.position.x, CHAR_Y + 1.5, charGroup.position.z);
+        p.vel.set((Math.random() - 0.5) * 2.6, 1.6 + Math.random() * 2.2, (Math.random() - 0.5) * 2.6);
+        p.mesh.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+        p.mesh.scale.setScalar(1);
+      });
+    }
+
+    /* ---- sizing ---- */
+    function resize(){
+      var w = stage.clientWidth || 480, h = stage.clientHeight || 340;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    resize();
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+    window.addEventListener("resize", resize);
+
+    /* ---- interaction state ---- */
+    var pointerNX = 0, pointerNY = 0, headYaw = 0, headPitch = 0;
+    var hopStart = -1, waveStart = -1, waveArmed = true;
+    var BLINK_DUR = 130, nextBlink = performance.now() + 1800 + Math.random() * 1800, blinking = false;
+
+    function doTrick(){
+      if (reducedMotion) return;
+      var now = performance.now();
+      if (hopStart >= 0 && now - hopStart < 550) return;
+      hopStart = now;
+      burst();
+      window.dispatchEvent(new CustomEvent("voxel:interact"));
+    }
+    stage.addEventListener("pointerdown", doTrick);
+    stage.addEventListener("keydown", function(e){
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); doTrick(); }
+    });
+    if (!reducedMotion) {
+      window.addEventListener("pointermove", function(e){
+        var r = stage.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > window.innerHeight + 100) return;
+        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        pointerNX = Math.max(-1, Math.min(1, (e.clientX - cx) / (window.innerWidth / 2)));
+        pointerNY = Math.max(-1, Math.min(1, (cy - e.clientY) / (window.innerHeight / 2)));
+      }, { passive: true });
+    }
+
+    var stageVisible = true;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function(es){
+        stageVisible = es[0].isIntersecting;
+      }, { threshold: 0.02 }).observe(stage);
+    }
+
+    function renderFrame(t){
+      var elapsed = t / 1000;
+      /* idle life */
+      var breathe = Math.sin(elapsed * 2.2);
+      torso.scale.y = 1 + breathe * 0.015;
+      armL.rotation.x = Math.sin(elapsed * 1.6) * 0.12;
+      armR.rotation.x = Math.sin(elapsed * 1.6 + Math.PI) * 0.12;
+      legL.rotation.x = Math.sin(elapsed * 1.6) * 0.05;
+      legR.rotation.x = -legL.rotation.x;
+      /* blinking */
+      var now = performance.now();
+      if (!blinking && now >= nextBlink) {
+        blinking = true;
+        faceMat.map = faceBlinkT; faceMat.needsUpdate = true;
+        setTimeout(function(){
+          faceMat.map = faceOpenT; faceMat.needsUpdate = true;
+          blinking = false;
+          nextBlink = performance.now() + 2400 + Math.random() * 2200;
+        }, BLINK_DUR);
+      }
+      /* cursor tracking (head) */
+      var tYaw = pointerNX * 0.55, tPitch = -pointerNY * 0.3;
+      headYaw += (tYaw - headYaw) * 0.07;
+      headPitch += (tPitch - headPitch) * 0.07;
+      headPivot.rotation.y = headYaw + Math.sin(elapsed * 0.7) * 0.04;
+      headPivot.rotation.x = headPitch;
+      /* hop trick */
+      var hopY = 0, squash = 1;
+      if (hopStart >= 0) {
+        var hp = (now - hopStart) / 550;
+        if (hp >= 1) {
+          hopStart = -1;
+          charGroup.rotation.y = CHAR_BASE_ROT;
+          charGroup.scale.y = 1;
+        } else {
+          hopY = Math.sin(hp * Math.PI) * 0.85;
+          var ease = 1 - Math.pow(1 - hp, 3);
+          charGroup.rotation.y = CHAR_BASE_ROT + ease * Math.PI * 2;
+          if (hp > 0.82) squash = 0.84 + (hp - 0.82) / 0.18 * 0.16;
+          charGroup.scale.y = squash;
+        }
+      }
+      charGroup.position.y = CHAR_Y + hopY + Math.sin(elapsed * 2.2) * 0.03;
+      /* scroll farewell wave */
+      var heroProg = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
+      if (heroProg > 0.55 && waveArmed && waveStart < 0) { waveStart = now; waveArmed = false; }
+      if (heroProg < 0.25) waveArmed = true;
+      if (waveStart >= 0) {
+        var wp = (now - waveStart) / 1400;
+        if (wp >= 1) { waveStart = -1; armR.rotation.z = 0; }
+        else armR.rotation.z = 2.45 + Math.sin(now * 0.012) * 0.32;
+      }
+      /* torches flicker */
+      torches.forEach(function(tc){
+        tc.light.intensity = 0.55 + Math.sin(elapsed * 23 + tc.ph) * 0.07 + Math.random() * 0.08;
+        var fs = 1 + Math.sin(elapsed * 17 + tc.ph) * 0.12;
+        tc.flame.scale.set(fs, 2 - fs, fs);
+      });
+      /* debris orbit */
+      debris.forEach(function(d){
+        var a = elapsed * d.sp + d.ph;
+        d.mesh.position.set(Math.cos(a) * d.r, d.h + Math.sin(elapsed * 0.8 + d.ph) * 0.15, Math.sin(a) * d.r);
+        d.mesh.rotation.x += 0.004; d.mesh.rotation.y += 0.006;
+      });
+      /* particles */
+      burstPool.forEach(function(p){
+        if (!p.mesh.visible) return;
+        p.life += 0.016;
+        if (p.life >= 0.75) { p.mesh.visible = false; return; }
+        p.vel.y -= 4.2 * 0.016;
+        p.mesh.position.addScaledVector(p.vel, 0.016);
+        p.mesh.rotation.x += 0.08; p.mesh.rotation.y += 0.06;
+        p.mesh.scale.setScalar(Math.max(0.01, 1 - p.life / 0.75));
+      });
+      /* camera parallax toward pointer + slight rise on scroll */
+      camera.position.x += ((CAM_BASE.x + pointerNX * 0.7) - camera.position.x) * 0.04;
+      camera.position.y += ((CAM_BASE.y - pointerNY * 0.35 + heroProg * 0.7) - camera.position.y) * 0.04;
+      camera.lookAt(0, 1.05, 0);
+      renderer.render(scene, camera);
+    }
+
+    if (reducedMotion) {
+      renderFrame(1200); /* one static frame, no loop */
+      return;
+    }
+    var lastTs = 0;
+    (function loop(ts){
+      requestAnimationFrame(loop);
+      if (!stageVisible || document.hidden) return;
+      if (ts - lastTs < 33) return;
+      lastTs = ts;
+      renderFrame(ts);
+    })(0);
+  }
+};
+</script>
+<script>
 (function(){
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
