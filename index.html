@@ -1366,6 +1366,10 @@ window.__voxelBoot = function(){
     rocketLight.position.y = 0.2;
     rocket.add(rocketLight);
     rocketGrp.add(rocket);
+    var hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+    var rocketHit = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.9, 0.85), hitMat);
+    rocketHit.position.y = 0.85;
+    rocketGrp.add(rocketHit);
     scene.add(rocketGrp);
     var launchStart = -1;
 
@@ -1381,6 +1385,9 @@ window.__voxelBoot = function(){
     var codeBlock = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 0.52), lam(codeBlockTex));
     codeBlock.userData.kind = "code";
     codeBlock.castShadow = true;
+    var codeHit = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    codeBlock.add(codeHit);
     scene.add(codeBlock);
     var codeSpinUntil = 0;
 
@@ -1513,6 +1520,10 @@ window.__voxelBoot = function(){
     tip.position.y = 0.92;
     botHeadPivot.add(tip);
     robot.add(botHeadPivot);
+    var robotHit = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.0, 1.05),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    robotHit.position.y = 0.95;
+    robot.add(robotHit);
     scene.add(robot);
     var robotDanceStart = -1, robotWaveStart = -1, robotWaveCooldownUntil = 0;
 
