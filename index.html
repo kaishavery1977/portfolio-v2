@@ -1615,7 +1615,6 @@ window.__voxelBoot = function(){
       document.body.classList.remove("intro-locked");
       window.removeEventListener("pointerdown", onIntroGesture, true);
       window.removeEventListener("keydown", onIntroGesture, true);
-      if (window.__bootVoxel) window.__bootVoxel();
       setTimeout(function(){ if (intro.parentNode) intro.parentNode.removeChild(intro); }, 650);
     };
     var armSound = function(){
