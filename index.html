@@ -151,7 +151,7 @@ nav.nav-hidden{transform:translateY(-105%)}
 
 /* ================= hero ================= */
 .wrap{max-width:1320px;margin:0 auto;padding:0 24px;position:relative;z-index:3}
-.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:140px 0 0;position:relative}
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:104px 0 0;position:relative}
 .hero-grid{display:grid;grid-template-columns:7fr 5fr;gap:32px;align-items:end;margin-bottom:52px}
 .scramble-line{font-family:var(--mono);font-size:13px;letter-spacing:.34em;color:var(--gold);text-transform:uppercase;margin:0 0 18px;min-height:1.4em}
 .hero h1{font-size:clamp(38px,10.5vw,96px);line-height:1.02;margin:0;font-weight:600;letter-spacing:-.015em}
@@ -176,7 +176,7 @@ nav.nav-hidden{transform:translateY(-105%)}
 @keyframes cueDrop{0%{transform:scaleY(0);transform-origin:top}55%{transform:scaleY(1);transform-origin:top}56%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
 /* section scaffolding */
-main section{padding:110px 0 0}
+main section{padding:84px 0 0}
 .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:40px;flex-wrap:wrap}
 .sec-idx{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.1em}
 .sec-head h2{font-size:clamp(30px,4.4vw,52px);margin:0;font-weight:600;letter-spacing:-.01em;line-height:1.05}
@@ -595,10 +595,18 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
 .voxel-stage{
   position:relative;margin-top:26px;height:340px;border-radius:20px;overflow:hidden;cursor:pointer;
   border:1px solid var(--line);
-  background:radial-gradient(620px 300px at 50% 0%,rgba(201,168,106,.12),transparent 70%),linear-gradient(180deg,#171208,#0B0A08);
+  background:transparent;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 24px 50px rgba(0,0,0,.45);
 }
-.voxel-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#voxelCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.mini-stage{position:relative;height:230px;border-radius:18px;overflow:hidden;border:1px solid var(--line);cursor:pointer;margin-bottom:30px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.mini-stage:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+.stage-right{width:min(460px,100%);margin-left:auto}
+.stage-center{width:min(520px,100%);margin:0 auto 30px}
+.journey-wrap{display:grid;grid-template-columns:1fr 340px;gap:34px;align-items:start}
+@media (min-width:901px){.journey-wrap .mini-stage{position:sticky;top:110px;margin-bottom:0}}
+@media (max-width:900px){.journey-wrap{grid-template-columns:1fr}}
+@media (max-width:640px){.mini-stage{height:210px}}
 .voxel-stage:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
 .voxel-caption{position:absolute;left:14px;bottom:12px;margin:0;font-size:9.5px;letter-spacing:.24em;color:var(--mut);pointer-events:none}
 .voxel-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--mut)}
@@ -609,7 +617,7 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
 @media print{
   @page{margin:14mm}
   body{background:#fff!important;color:#171008!important}
-  nav,#intro,#glow,#aurora,.grain,.vignette,.film-progress,.orb,.foot-link,.demo-badge,.cert-tabs,#certHoverImg,.reel-ui,.marquee,.voxel-stage{display:none!important}
+  nav,#intro,#glow,#aurora,.grain,.vignette,.film-progress,.orb,.foot-link,.demo-badge,.cert-tabs,#certHoverImg,.reel-ui,.marquee,.voxel-stage,.mini-stage,#voxelCanvas{display:none!important}
   body.intro-locked{overflow:visible}
   .wrap{max-width:none;padding:0}
   .hero{min-height:0;padding-top:0}
@@ -627,6 +635,7 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
 </style>
 </head>
 <body>
+<canvas id="voxelCanvas" aria-hidden="true"></canvas>
 <!-- Cinematic intro (8s desktop / 6s touch; tap = sound, Skip or Esc = skip) -->
 <div id="intro" role="dialog" aria-label="Kais Havery portfolio introduction">
   <canvas id="introCanvas" aria-hidden="true"></canvas>
@@ -715,7 +724,6 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
           <a class="btn btn-ghost magnetic" href="https://www.linkedin.com/in/kais-havery" target="_blank" rel="noopener">LinkedIn<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
         </div>
         <div class="voxel-stage" id="voxelStage" role="button" tabindex="0" aria-label="Play with the scene — click the miner, robot or rocket">
-          <canvas id="voxelCanvas" aria-hidden="true"></canvas>
           <div class="voxel-fallback" id="voxelFallback" hidden><span>VOXEL COMPANION</span></div>
           <p class="voxel-caption mono" aria-hidden="true">PLAY WITH THE SCENE</p>
         </div>
@@ -743,6 +751,10 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
                 <h2>Four shipped worlds.</h2>
                 <p>A private gallery vault, a neon 3D arena, and two aquarium battle tanks — apps and games built end-to-end, with live demos running muted in every frame.</p>
                 <p class="reel-hint">Keep scrolling to travel</p>
+                <div class="mini-stage" id="stageProjects" role="button" tabindex="0" aria-label="Say hi — click the miner by the rocket" style="margin-top:26px">
+                  <div class="voxel-fallback" hidden><span>VOXEL</span></div>
+                  <p class="voxel-caption mono" aria-hidden="true">SAY HI</p>
+                </div>
               </div>
             </div>
 
@@ -840,6 +852,10 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
 
   <section id="skills">
     <div class="sec-head reveal"><span class="sec-idx">02</span><h2>Technical Skills</h2><div class="bar"></div><span class="sec-note">The toolkit</span></div>
+    <div class="mini-stage stage-right" id="stageSkills" role="button" tabindex="0" aria-label="Click him — the coder types code">
+      <div class="voxel-fallback" hidden><span>VOXEL</span></div>
+      <p class="voxel-caption mono" aria-hidden="true">CLICK HIM</p>
+    </div>
     <div class="bento">
       <div class="bento-tile b5 reveal">
         <span class="tile-idx">T.01</span>
@@ -888,12 +904,18 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
 
   <section id="journey">
     <div class="sec-head reveal"><span class="sec-idx">03</span><h2>Education &amp; Journey</h2><div class="bar"></div><span class="sec-note">The road so far</span></div>
+    <div class="journey-wrap">
     <div class="journey" id="journeyRail">
       <div class="journey-fill" id="journeyFill" aria-hidden="true"></div>
       <div class="j-item reveal"><div class="j-when">Second year</div><h3>BSc Computer Science</h3><p>Smt. Chandibai Himathmal Mansukhani College, Kalyan, Maharashtra — undergraduate, in progress.</p></div>
       <div class="j-item reveal"><div class="j-when">Coursework</div><h3>Interactive CS Technical Architecture Model</h3><p>Physical model built from structured eco-materials demonstrating hardware architecture principles to first-year students through tangible mechanics.</p></div>
       <div class="j-item reveal"><div class="j-when">Coursework</div><h3>Java Inheritance &amp; Polymorphism Posters</h3><p>Educational posters and multi-tier charts explaining Java inheritance, polymorphism, and class hierarchies through real-world behavioral analogies.</p></div>
       <div class="j-item reveal"><div class="j-when">Research</div><h3>Self-Presentation on Instagram: Authenticity or Performance</h3><p>800-word qualitative research critique synthesizing platform presentation and user-interaction observations.</p></div>
+    </div>
+    <div class="mini-stage" id="stageJourney" role="button" tabindex="0" aria-label="Walk with him — click to cheer the miner on">
+      <div class="voxel-fallback" hidden><span>VOXEL</span></div>
+      <p class="voxel-caption mono" aria-hidden="true">WALK WITH HIM</p>
+    </div>
     </div>
   </section>
 
@@ -904,6 +926,10 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
       <button type="button" class="cert-tab" data-filter="ai" aria-pressed="false">AI<sup>03</sup></button>
       <button type="button" class="cert-tab" data-filter="sim" aria-pressed="false">Simulations<sup>03</sup></button>
       <button type="button" class="cert-tab" data-filter="courses" aria-pressed="false">Courses &amp; Events<sup>03</sup></button>
+    </div>
+    <div class="mini-stage stage-right" id="stageCerts" role="button" tabindex="0" aria-label="Celebrate — click to cheer the trophy miner">
+      <div class="voxel-fallback" hidden><span>VOXEL</span></div>
+      <p class="voxel-caption mono" aria-hidden="true">CELEBRATE</p>
     </div>
     <div class="cert-list">
       <article class="cert-row reveal" data-cat="ai">
@@ -1001,6 +1027,10 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
 
   <section id="contact">
     <div class="contact reveal">
+      <div class="mini-stage stage-center" id="stageContact" role="button" tabindex="0" aria-label="Say hello — click to wave back">
+        <div class="voxel-fallback" hidden><span>VOXEL</span></div>
+        <p class="voxel-caption mono" aria-hidden="true">SAY HELLO</p>
+      </div>
       <p class="kicker">05 — Contact</p>
       <h2>Let’s build something <em>together.</em></h2>
       <a class="mail-link" id="mailBtn" href="mailto:kaishavery1977@gmail.com?subject=Internship%20%2F%20Project%20Enquiry%20for%20Kais%20Havery&amp;body=Hi%20Kais%2C%0A%0AI%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20an%20opportunity%20with%20you.%0A%0AOpportunity%20%2F%20role%3A%0A%0AProject%20details%3A%0A%0ATimeline%20%2F%20duration%3A%0A%0APlease%20let%20me%20know%20a%20convenient%20time%20to%20talk.%0A%0ARegards%2C%0A%5BYour%20Name%5D%0A%5BYour%20Organisation%5D">kaishavery1977@gmail.com</a>
@@ -1039,41 +1069,42 @@ body.cinematic .cine-cut.sweep{animation:cineCut .45s cubic-bezier(.6,.05,.2,1) 
 </div>
 
 <script>
-/* Voxel companion v2: interactive dev-island diorama (procedural Three.js).
-   Miner walks/mines/hops, robot dances, rocket launches, monitor types code.
-   Lazy-booted on first interaction; paused off-screen; reduced-motion = one
-   static frame; graceful fallback without WebGL. */
+/* Voxel companion system: one shared Three.js renderer scissor-split across
+   per-section stages (hero diorama + mini scenes). Characters are procedural
+   (canvas pixel textures, box rigs): miner, robot, coder. Lazy-booted on
+   first interaction; scenes animate only while visible; reduced-motion =
+   static frames; graceful fallback without WebGL. */
 window.__voxelBoot = function(){
   if (window.__voxelBooted) return;
   window.__voxelBooted = true;
-  var stage = document.getElementById("voxelStage");
-  var canvas = document.getElementById("voxelCanvas");
-  var fallback = document.getElementById("voxelFallback");
+  var fixedCanvas = document.getElementById("voxelCanvas");
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function showFallback(){
-    if (fallback) fallback.hidden = false;
-    if (canvas) canvas.style.display = "none";
+  function showFallbacks(){
+    document.querySelectorAll(".voxel-fallback").forEach(function(f){ f.hidden = false; });
   }
-  if (!stage || !canvas) return;
+  if (!fixedCanvas) { showFallbacks(); return; }
   import("three").then(function(THREE){
-    try { initVoxel(THREE); } catch (e) { showFallback(); }
-  }).catch(showFallback);
+    try { init(THREE); } catch (e) { showFallbacks(); }
+  }).catch(showFallbacks);
 
-  function initVoxel(THREE){
+  function init(THREE){
     var renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-    } catch (e) { showFallback(); return; }
+      renderer = new THREE.WebGLRenderer({ canvas: fixedCanvas, antialias: true, alpha: true });
+    } catch (e) { showFallbacks(); return; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setScissorTest(true);
+    renderer.setClearColor(0x000000, 0);
 
-    var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(40, 1.4, 0.1, 80);
-    var CAM_BASE = new THREE.Vector3(4.9, 3.6, 6.1);
-    camera.position.copy(CAM_BASE);
+    function onResize(){
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+    }
+    onResize();
+    window.addEventListener("resize", onResize);
 
-    /* ---------- procedural pixel textures ---------- */
+    /* ============ shared procedural textures ============ */
     function cnv(w, h, draw){
       var c = document.createElement("canvas");
       c.width = w; c.height = h;
@@ -1089,12 +1120,12 @@ window.__voxelBoot = function(){
       for (var i = 0; i < n; i++) {
         g.fillStyle = cols[Math.floor(Math.random() * cols.length)];
         var s = 4 * (1 + Math.floor(Math.random() * 2));
-        g.fillRect(Math.floor(Math.random() * colsN) * 4, Math.floor(Math.random() * (h / 4)) * 4, s, s);
+        g.fillRect(Math.floor(Math.random() * colsN) * 4, Math.floor(Math.random() * Math.max(1, h / 4)) * 4, s, s);
       }
     }
     function tex64(draw){ return cnv(64, 64, function(g){ draw(g, 64, 64); }).tex; }
     var grassTopT = tex64(function(g){ speckle(g, 64, 64, "#79b657", ["#6aa84c", "#8ac66a", "#5d9c42", "#84bf60"], 260); });
-    var dirtT = tex64(function(g){ speckle(g, "#8a5f3c", ["#7a5233", "#9a6c44", "#6f4a2e", "#a57a4f"], 280); });
+    var dirtT = tex64(function(g){ speckle(g, 64, 64, "#8a5f3c", ["#7a5233", "#9a6c44", "#6f4a2e", "#a57a4f"], 280); });
     var grassSideT = tex64(function(g, w, h){
       speckle(g, w, h, "#8a5f3c", ["#7a5233", "#9a6c44", "#6f4a2e"], 200);
       g.fillStyle = "#79b657"; g.fillRect(0, 0, 64, 16);
@@ -1131,7 +1162,7 @@ window.__voxelBoot = function(){
     }
     var faceOpenT = faceTex(false), faceBlinkT = faceTex(true);
 
-    /* live code screen */
+    /* live code screen (shared by hero desk, skills desk, contact laptop) */
     var CODE_LINES = [
       "const world = new VoxelScene();",
       "miner.on('click', () => miner.hop());",
@@ -1144,7 +1175,7 @@ window.__voxelBoot = function(){
     ];
     var CODE_COLS = ["#e8dcc0", "#c9a86a", "#8fa98f", "#c97e63", "#a89a82", "#e8dcc0", "#c9a86a", "#8fa98f"];
     var codeCv = cnv(256, 160, function(){});
-    var codeTyped = 0, codeHoldUntil = 0;
+    var codeTyped = 0, codeHoldUntil = 0, codeBoostUntil = 0;
     function drawCode(now){
       var g = codeCv.ctx;
       g.fillStyle = "#100e0a"; g.fillRect(0, 0, 256, 160);
@@ -1156,17 +1187,16 @@ window.__voxelBoot = function(){
       var totalChars = CODE_LINES.join("\n").length;
       if (now < codeHoldUntil) codeTyped = totalChars;
       else if (codeTyped >= totalChars) { codeHoldUntil = now + 2600; codeTyped = 0; }
-      else codeTyped = Math.min(totalChars, codeTyped + 2);
+      else codeTyped = Math.min(totalChars, codeTyped + (now < codeBoostUntil ? 5 : 2));
       var budget = codeTyped;
       for (var li = 0; li < CODE_LINES.length; li++) {
         if (budget <= 0) break;
         var line = CODE_LINES[li];
-        var show = line.slice(0, Math.max(0, budget));
         g.fillStyle = CODE_COLS[li % CODE_COLS.length];
-        g.fillText(show, 12, 42 + li * 15);
+        g.fillText(line.slice(0, Math.max(0, budget)), 12, 42 + li * 15);
         budget -= line.length + 1;
       }
-      if (Math.floor(now / 500) % 2 === 0) { /* cursor blink */
+      if (Math.floor(now / 500) % 2 === 0) {
         g.fillStyle = "#e8dcc0";
         g.fillRect(13 + Math.min(200, codeTyped * 1.6), 34 + Math.min(6, Math.floor(codeTyped / 32)) * 15, 6, 9);
       }
@@ -1174,490 +1204,41 @@ window.__voxelBoot = function(){
     }
     drawCode(0);
 
+    function signTex(text){
+      return cnv(256, 96, function(g, w, h){
+        g.fillStyle = "#241c10"; g.fillRect(0, 0, w, h);
+        g.strokeStyle = "#c9a86a"; g.lineWidth = 4; g.strokeRect(5, 5, w - 10, h - 10);
+        g.fillStyle = "#ecd9ab";
+        g.font = "bold 34px monospace";
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(text, w / 2, h / 2 + 2);
+      }).tex;
+    }
+
+    /* ============ shared materials & geometry ============ */
     function lam(map){ return new THREE.MeshLambertMaterial({ map: map }); }
     function plain(color){ return new THREE.MeshLambertMaterial({ color: color }); }
-    var grassTopM = lam(grassTopT), grassSideM = lam(grassSideT), dirtM = lam(dirtT), stoneM = lam(stoneT);
-    var skinM = lam(skinT), hairM = lam(hairT), shirtM = lam(shirtT), pantsM = lam(pantsT), shoeM = lam(shoeT);
-
-    /* ---------- lights ---------- */
-    scene.add(new THREE.HemisphereLight(0xfff2d8, 0x2a2118, 0.85));
-    var sun = new THREE.DirectionalLight(0xffe9c4, 1.15);
-    sun.position.set(4, 8, 3);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.left = -4; sun.shadow.camera.right = 4;
-    sun.shadow.camera.top = 4; sun.shadow.camera.bottom = -4;
-    scene.add(sun);
-
-    /* ---------- island ---------- */
-    var island = new THREE.Group();
-    island.userData.kind = "ground";
+    var M = {
+      grassTop: lam(grassTopT), grassSide: lam(grassSideT), dirt: lam(dirtT), stone: lam(stoneT),
+      skin: lam(skinT), hair: lam(hairT), shirt: lam(shirtT), pants: lam(pantsT), shoe: lam(shoeT),
+      wood: lam(woodT), dark: plain(0x232528), frame: plain(0x1c1e22), botLight: plain(0xc7ccd1),
+      botGray: plain(0x9aa0a6), botDark: plain(0x3a3d42), white: plain(0xe8dcc0), terra: plain(0xc97e63),
+      goldPhong: new THREE.MeshPhongMaterial({ color: 0xc9a86a, specular: 0xfff2cc, shininess: 55 })
+    };
+    var grassMats = [M.grassSide, M.grassSide, M.grassTop, M.dirt, M.grassSide, M.grassSide];
     var blockGeo = new THREE.BoxGeometry(1, 1, 1);
-    var grassMats = [grassSideM, grassSideM, grassTopM, dirtM, grassSideM, grassSideM];
-    function addBlock(parent, x, y, z, mats){
-      var m = new THREE.Mesh(blockGeo, mats);
+    var hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+
+    function box(parent, w, h, d, mat, x, y, z){
+      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
       m.position.set(x, y, z);
       m.castShadow = true; m.receiveShadow = true;
       parent.add(m);
       return m;
     }
-    for (var gx = -2; gx <= 2; gx++) {
-      for (var gz = -2; gz <= 2; gz++) {
-        var dist = Math.sqrt(gx * gx + gz * gz);
-        if (dist > 2.65) continue;
-        addBlock(island, gx, 0, gz, grassMats);
-        if (dist < 2.3 && Math.random() < 0.88) addBlock(island, gx, -1, gz, dirtM);
-        if (dist < 1.6 && Math.random() < 0.65) addBlock(island, gx, -2, gz, Math.random() < 0.5 ? dirtM : stoneM);
-      }
-    }
-    addBlock(island, 0, -3, 0, stoneM);
-    addBlock(island, 0, -4, 0, stoneM);
-    var TOP_Y = 0.5;
-    scene.add(island);
-
-    /* flowers + grass tufts */
-    var stemM = plain(0x5d9c42);
-    var flowerCols = [0xc97e63, 0xc9a86a, 0xe8dcc0, 0x8fa98f];
-    [[-2.2, 0.4], [2.3, -0.3], [-0.6, -2.3], [1.2, 2.2], [-2.0, 1.6]].forEach(function(pos, i){
-      var f = new THREE.Group();
-      var stem = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.05), stemM);
-      stem.position.y = 0.15;
-      var headF = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.16), plain(flowerCols[i % 4]));
-      headF.position.y = 0.36;
-      f.add(stem); f.add(headF);
-      f.position.set(pos[0], TOP_Y, pos[1]);
-      island.add(f);
-    });
-    for (var ti = 0; ti < 7; ti++) {
-      var tuft = new THREE.Group();
-      for (var tj = 0; tj < 3; tj++) {
-        var blade = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.24, 0.12), plain(0x6aa84c));
-        blade.position.y = 0.12;
-        blade.rotation.y = tj * 1.05;
-        blade.rotation.z = (Math.random() - 0.5) * 0.4;
-        tuft.add(blade);
-      }
-      var ang = Math.random() * Math.PI * 2, rr = 1.5 + Math.random() * 0.9;
-      tuft.position.set(Math.cos(ang) * rr, TOP_Y, Math.sin(ang) * rr);
-      island.add(tuft);
-    }
-
-    /* torches */
-    var flameM = new THREE.MeshBasicMaterial({ color: 0xffb347 });
-    var stickM = lam(tex64(function(g){ speckle(g, 64, 64, "#6b4a2f", ["#5d3f28", "#7a5537"], 120); }));
-    var torches = [];
-    [[-1.7, -1.25], [1.85, -1.0]].forEach(function(pos){
-      var grp = new THREE.Group();
-      var stick = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.55, 0.13), stickM);
-      stick.position.y = 0.28; stick.castShadow = true;
-      var flame = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.2), flameM);
-      flame.position.y = 0.68;
-      var light = new THREE.PointLight(0xffa94d, 0.6, 6, 2);
-      light.position.y = 0.85;
-      grp.add(stick); grp.add(flame); grp.add(light);
-      grp.position.set(pos[0], TOP_Y, pos[1]);
-      scene.add(grp);
-      torches.push({ flame: flame, light: light, ph: Math.random() * 10 });
-    });
-
-    /* desk + live monitor */
-    var desk = new THREE.Group();
-    desk.position.set(-1.35, TOP_Y, 0.95);
-    desk.rotation.y = 0.55;
-    var woodM = lam(woodT);
-    var deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.1, 0.75), woodM);
-    deskTop.position.y = 0.62; deskTop.castShadow = true; deskTop.receiveShadow = true;
-    desk.add(deskTop);
-    [[-0.78, -0.3], [0.78, -0.3], [-0.78, 0.3], [0.78, 0.3]].forEach(function(p){
-      var legD = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.62, 0.09), woodM);
-      legD.position.set(p[0], 0.31, p[1]);
-      desk.add(legD);
-    });
-    var neck = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, 0.09), plain(0x2a2c30));
-    neck.position.set(-0.15, 0.84, -0.16);
-    desk.add(neck);
-    var monitor = new THREE.Group();
-    monitor.position.set(-0.15, 1.24, -0.16);
-    monitor.rotation.x = -0.08;
-    var frameM = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.66, 0.05), plain(0x1c1e22));
-    frameM.castShadow = true;
-    var screenM = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.56),
-      new THREE.MeshBasicMaterial({ map: codeCv.tex }));
-    screenM.position.z = 0.028;
-    monitor.add(frameM); monitor.add(screenM);
-    desk.add(monitor);
-    var kb = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.045, 0.32), plain(0x232528));
-    kb.position.set(-0.12, 0.69, 0.16);
-    kb.rotation.y = 0.06;
-    desk.add(kb);
-    var mug = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.15, 10), plain(0xc97e63));
-    mug.position.set(0.62, 0.75, 0.1);
-    mug.castShadow = true;
-    desk.add(mug);
-    var steams = [];
-    for (var si = 0; si < 3; si++) {
-      var puff = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.07),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 }));
-      puff.position.set(0.62, 0.9, 0.1);
-      desk.add(puff);
-      steams.push({ mesh: puff, ph: si / 3 });
-    }
-    var chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.07, 0.45), plain(0x2e4a8f));
-    chairSeat.position.set(-0.1, 0.42, 0.62);
-    var chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.55, 0.06), plain(0x2e4a8f));
-    chairBack.position.set(-0.1, 0.78, 0.84);
-    chairBack.rotation.x = 0.12;
-    desk.add(chairSeat); desk.add(chairBack);
-    scene.add(desk);
-
-    /* server rack with blinking LEDs */
-    var rack = new THREE.Group();
-    rack.position.set(1.85, TOP_Y, -1.35);
-    rack.rotation.y = -0.55;
-    var rackBody = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.45, 0.46), plain(0x232528));
-    rackBody.position.y = 0.73;
-    rackBody.castShadow = true; rackBody.receiveShadow = true;
-    rack.add(rackBody);
-    var leds = [];
-    var ledCols = [0x7ee787, 0xffc24d, 0xff6b57];
-    for (var ri = 0; ri < 4; ri++) {
-      var shelf = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.27, 0.03), plain(0x303337));
-      shelf.position.set(0, 0.32 + ri * 0.34, 0.24);
-      rack.add(shelf);
-      for (var rj = 0; rj < 3; rj++) {
-        var ledMat = new THREE.MeshBasicMaterial({ color: ledCols[(ri + rj) % 3] });
-        var led = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.02), ledMat);
-        led.position.set(-0.22 + rj * 0.22, 0.32 + ri * 0.34, 0.265);
-        rack.add(led);
-        leds.push({ mat: ledMat, bright: ledCols[(ri + rj) % 3], dim: 0x232323, next: Math.random() * 900, on: true });
-      }
-    }
-    scene.add(rack);
-
-    /* rocket on pad */
-    var rocketGrp = new THREE.Group();
-    rocketGrp.userData.kind = "rocket";
-    rocketGrp.position.set(1.7, TOP_Y, 1.2);
-    var pad = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 0.12, 8), plain(0x55565a));
-    pad.position.y = 0.06; pad.receiveShadow = true;
-    rocketGrp.add(pad);
-    var rocket = new THREE.Group();
-    var rBody = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.85, 12), plain(0xe8dcc0));
-    rBody.position.y = 0.55; rBody.castShadow = true;
-    var rNose = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.38, 12), plain(0xc97e63));
-    rNose.position.y = 1.16; rNose.castShadow = true;
-    var rWin = new THREE.Mesh(new THREE.CircleGeometry(0.075, 16), plain(0x1c2a44));
-    rWin.position.set(0, 0.78, 0.175);
-    rocket.add(rBody); rocket.add(rNose); rocket.add(rWin);
-    for (var fi = 0; fi < 3; fi++) {
-      var fin = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.34, 0.2), plain(0xc97e63));
-      var fa = fi * Math.PI * 2 / 3;
-      fin.position.set(Math.cos(fa) * 0.2, 0.24, Math.sin(fa) * 0.2);
-      fin.rotation.y = -fa;
-      rocket.add(fin);
-    }
-    var flameOuter = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.5, 10),
-      new THREE.MeshBasicMaterial({ color: 0xff9a3d, transparent: true, opacity: 0.9 }));
-    flameOuter.rotation.x = Math.PI;
-    flameOuter.position.y = -0.15;
-    flameOuter.visible = false;
-    rocket.add(flameOuter);
-    var rocketLight = new THREE.PointLight(0xffa94d, 0, 7, 2);
-    rocketLight.position.y = 0.2;
-    rocket.add(rocketLight);
-    rocketGrp.add(rocket);
-    var hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
-    var rocketHit = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.9, 0.85), hitMat);
-    rocketHit.position.y = 0.85;
-    rocketGrp.add(rocketHit);
-    scene.add(rocketGrp);
-    var launchStart = -1;
-
-    /* orbiting code block */
-    var codeBlockTex = cnv(128, 128, function(g, w, h){
-      g.fillStyle = "#14100c"; g.fillRect(0, 0, w, h);
-      g.strokeStyle = "#c9a86a"; g.lineWidth = 5; g.strokeRect(6, 6, w - 12, h - 12);
-      g.fillStyle = "#ecd9ab";
-      g.font = "bold 52px monospace";
-      g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText("</>", w / 2, h / 2 + 4);
-    }).tex;
-    var codeBlock = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 0.52), lam(codeBlockTex));
-    codeBlock.userData.kind = "code";
-    codeBlock.castShadow = true;
-    var codeHit = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95),
-      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-    codeBlock.add(codeHit);
-    scene.add(codeBlock);
-    var codeSpinUntil = 0;
-
-    /* orbiting debris */
-    var debris = [];
-    for (var di = 0; di < 5; di++) {
-      var dm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28),
-        [grassSideM, dirtM, stoneM][di % 3]);
-      dm.castShadow = true;
-      scene.add(dm);
-      debris.push({ mesh: dm, r: 2.7 + Math.random() * 0.9, h: 0.9 + Math.random() * 1.1,
-        sp: 0.12 + Math.random() * 0.12, ph: Math.random() * Math.PI * 2 });
-    }
-
-    /* ---------- character (miner with pickaxe) ---------- */
-    var charGroup = new THREE.Group();
-    charGroup.userData.kind = "miner";
-    var CHAR_Y = TOP_Y, CHAR_BASE_ROT = 0.55;
-    charGroup.position.set(0.3, CHAR_Y, 0.3);
-    charGroup.rotation.y = CHAR_BASE_ROT;
-
-    function part(w, h, d, mat){
-      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      m.castShadow = true;
-      return m;
-    }
-    function makeLeg(sideX){
-      var pivot = new THREE.Group();
-      pivot.position.set(sideX, 0.72, 0);
-      var leg = part(0.38, 0.72, 0.42, pantsM);
-      leg.position.y = -0.36;
-      var shoe = part(0.4, 0.16, 0.52, shoeM);
-      shoe.position.set(0, -0.64, 0.05);
-      pivot.add(leg); pivot.add(shoe);
-      return pivot;
-    }
-    var legL = makeLeg(-0.21), legR = makeLeg(0.21);
-    var torso = part(0.92, 0.78, 0.48, shirtM);
-    torso.position.y = 0.72 + 0.39;
-    function makeArm(sideX){
-      var pivot = new THREE.Group();
-      pivot.position.set(sideX, 1.47, 0);
-      var sleeve = part(0.34, 0.55, 0.42, shirtM);
-      sleeve.position.y = -0.275;
-      var hand = part(0.34, 0.26, 0.42, skinM);
-      hand.position.y = -0.68;
-      pivot.add(sleeve); pivot.add(hand);
-      return pivot;
-    }
-    var armL = makeArm(-0.63), armR = makeArm(0.63);
-    /* pickaxe in right hand */
-    var pick = new THREE.Group();
-    var handle = part(0.08, 0.72, 0.08, lam(tex64(function(g){ speckle(g, 64, 64, "#8a6a44", ["#7a5c39", "#9a7a50"], 120); })));
-    handle.rotation.z = 0.45;
-    var pickHeadL = part(0.36, 0.08, 0.08, plain(0x9aa0a6));
-    pickHeadL.position.set(-0.15, 0.32, 0); pickHeadL.rotation.z = 0.55;
-    var pickHeadR = part(0.36, 0.08, 0.08, plain(0x9aa0a6));
-    pickHeadR.position.set(0.15, 0.32, 0); pickHeadR.rotation.z = -0.55;
-    pick.add(handle); pick.add(pickHeadL); pick.add(pickHeadR);
-    pick.position.set(0, -0.78, 0.12);
-    pick.rotation.x = -0.35;
-    armR.add(pick);
-
-    var headPivot = new THREE.Group();
-    headPivot.position.set(0, 1.5, 0);
-    var faceMat = new THREE.MeshLambertMaterial({ map: faceOpenT });
-    var headMats = [skinM, skinM, hairM, skinM, faceMat, hairM];
-    var head = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.92, 0.94), headMats);
-    head.position.y = 0.46;
-    head.castShadow = true;
-    headPivot.add(head);
-
-    charGroup.add(legL); charGroup.add(legR); charGroup.add(torso);
-    charGroup.add(armL); charGroup.add(armR); charGroup.add(headPivot);
-    scene.add(charGroup);
-
-    /* ---------- robot ---------- */
-    var robot = new THREE.Group();
-    robot.userData.kind = "robot";
-    robot.position.set(-1.5, TOP_Y, -0.9);
-    robot.rotation.y = 0.75;
-    var botGray = plain(0x9aa0a6), botDark = plain(0x3a3d42), botLight = plain(0xc7ccd1);
-    [-0.18, 0.18].forEach(function(lx){
-      var bleg = part(0.26, 0.4, 0.3, botDark);
-      bleg.position.set(lx, 0.2, 0);
-      robot.add(bleg);
-      var bfoot = part(0.3, 0.1, 0.42, botDark);
-      bfoot.position.set(lx, 0.05, 0.04);
-      robot.add(bfoot);
-    });
-    var botTorso = part(0.85, 0.72, 0.5, botLight);
-    botTorso.position.y = 0.4 + 0.36;
-    robot.add(botTorso);
-    var chestMat = new THREE.MeshBasicMaterial({ color: 0x54e0c8 });
-    var chest = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.04), chestMat);
-    chest.position.set(0, 0.82, 0.27);
-    robot.add(chest);
-    function makeBotArm(sideX){
-      var pivot = new THREE.Group();
-      pivot.position.set(sideX, 1.05, 0);
-      var upper = part(0.2, 0.5, 0.2, botGray);
-      upper.position.y = -0.25;
-      var claw = part(0.24, 0.14, 0.24, botDark);
-      claw.position.y = -0.56;
-      pivot.add(upper); pivot.add(claw);
-      return pivot;
-    }
-    var botArmL = makeBotArm(-0.54), botArmR = makeBotArm(0.54);
-    robot.add(botArmL); robot.add(botArmR);
-    var botHeadPivot = new THREE.Group();
-    botHeadPivot.position.set(0, 1.12, 0);
-    var botHead = part(0.62, 0.52, 0.55, botLight);
-    botHead.position.y = 0.28;
-    botHeadPivot.add(botHead);
-    var botFace = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.03),
-      new THREE.MeshBasicMaterial({ color: 0x0a141c }));
-    botFace.position.set(0, 0.28, 0.29);
-    botHeadPivot.add(botFace);
-    var botEyeMat = new THREE.MeshBasicMaterial({ color: 0x54e0c8 });
-    [-0.13, 0.13].forEach(function(ex){
-      var eye = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.02), botEyeMat);
-      eye.position.set(ex, 0.32, 0.31);
-      botHeadPivot.add(eye);
-    });
-    var antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.34, 6), botDark);
-    antenna.position.y = 0.7;
-    botHeadPivot.add(antenna);
-    var tipMat = new THREE.MeshBasicMaterial({ color: 0xff5544 });
-    var tip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.11), tipMat);
-    tip.position.y = 0.92;
-    botHeadPivot.add(tip);
-    robot.add(botHeadPivot);
-    var robotHit = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.0, 1.05),
-      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-    robotHit.position.y = 0.95;
-    robot.add(robotHit);
-    scene.add(robot);
-    var robotDanceStart = -1, robotWaveStart = -1, robotWaveCooldownUntil = 0;
-
-    /* ---------- particle bursts ---------- */
-    var burstCols = [0xc9a86a, 0x8fa98f, 0xc97e63, 0xe8dcc0];
-    var burstPool = [];
-    for (var bi = 0; bi < 28; bi++) {
-      var bm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1),
-        new THREE.MeshBasicMaterial({ color: burstCols[bi % 4] }));
-      bm.visible = false;
-      scene.add(bm);
-      burstPool.push({ mesh: bm, vel: new THREE.Vector3(), life: 1 });
-    }
-    function burstAt(origin, spread){
-      spread = spread || 1;
-      burstPool.forEach(function(p){
-        p.life = 0;
-        p.mesh.visible = true;
-        p.mesh.position.copy(origin);
-        p.vel.set((Math.random() - 0.5) * 2.6 * spread,
-          1.6 + Math.random() * 2.2 * spread,
-          (Math.random() - 0.5) * 2.6 * spread);
-        p.mesh.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
-        p.mesh.scale.setScalar(1);
-      });
-    }
-
-    /* ---------- sizing ---------- */
-    function resize(){
-      var w = stage.clientWidth || 480, h = stage.clientHeight || 340;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    }
-    resize();
-    if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
-    window.addEventListener("resize", resize);
-
-    /* ---------- interaction state ---------- */
-    var pointerNX = 0, pointerNY = 0, headYaw = 0, headPitch = 0;
-    var hopStart = -1, mineStart = -1, waveStart = -1, waveArmed = true;
-    var walkTarget = null, walkPhase = 0, faceYaw = CHAR_BASE_ROT;
-    var nextWanderAt = performance.now() + 2600 + Math.random() * 2000;
-    var BLINK_DUR = 130, nextBlink = performance.now() + 1800 + Math.random() * 1800, blinking = false;
-    var obstacles = [
-      { x: -1.5, z: -0.9, r: 0.62 },   /* robot */
-      { x: -1.35, z: 0.95, r: 1.0 },   /* desk */
-      { x: 1.85, z: -1.35, r: 0.55 },  /* rack */
-      { x: 1.7, z: 1.2, r: 0.6 }       /* rocket pad */
-    ];
-
     function dispatchVoxel(type){
       window.dispatchEvent(new CustomEvent("voxel:interact", { detail: { type: type } }));
     }
-    function doMinerTrick(){
-      if (reducedMotion) return;
-      var now = performance.now();
-      if (hopStart >= 0 && now - hopStart < 550) return;
-      hopStart = now; mineStart = now;
-      burstAt(new THREE.Vector3(charGroup.position.x, CHAR_Y + 0.5, charGroup.position.z + 0.4), 1);
-      dispatchVoxel("mine");
-      setTimeout(function(){ dispatchVoxel("hop"); }, 170);
-    }
-    function doRobotDance(){
-      if (reducedMotion) return;
-      var now = performance.now();
-      if (robotDanceStart >= 0 && now - robotDanceStart < 1600) return;
-      robotDanceStart = now;
-      burstAt(new THREE.Vector3(robot.position.x, TOP_Y + 1.4, robot.position.z), 0.8);
-      dispatchVoxel("beep");
-      setTimeout(function(){ dispatchVoxel("dance"); }, 420);
-    }
-    function doLaunch(){
-      if (reducedMotion || launchStart >= 0) return;
-      launchStart = performance.now();
-      dispatchVoxel("launch");
-    }
-    function doCodeSpin(){
-      if (reducedMotion) return;
-      codeSpinUntil = performance.now() + 950;
-      burstAt(codeBlock.position.clone(), 0.7);
-      dispatchVoxel("beep");
-    }
-    function walkTargetClamped(x, z){
-      var d = Math.hypot(x, z), maxR = 2.0;
-      if (d > maxR) { x *= maxR / d; z *= maxR / d; }
-      return { x: x, z: z };
-    }
-    function kindOf(obj){
-      var o = obj;
-      while (o) { if (o.userData && o.userData.kind) return o.userData.kind; o = o.parent; }
-      return null;
-    }
-    var raycaster = new THREE.Raycaster();
-    function onStagePointerDown(e){
-      if (reducedMotion) return;
-      var r = canvas.getBoundingClientRect();
-      var ndc = new THREE.Vector2(
-        ((e.clientX - r.left) / r.width) * 2 - 1,
-        -((e.clientY - r.top) / r.height) * 2 + 1);
-      raycaster.setFromCamera(ndc, camera);
-      var hits = raycaster.intersectObjects([charGroup, robot, rocketGrp, codeBlock, island], true);
-      if (!hits.length) return;
-      var kind = kindOf(hits[0].object);
-      if (kind === "miner") doMinerTrick();
-      else if (kind === "robot") doRobotDance();
-      else if (kind === "rocket") doLaunch();
-      else if (kind === "code") doCodeSpin();
-      else if (kind === "ground") {
-        var p = walkTargetClamped(hits[0].point.x, hits[0].point.z);
-        walkTarget = p;
-      }
-    }
-    stage.addEventListener("pointerdown", onStagePointerDown);
-    stage.addEventListener("keydown", function(e){
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); doMinerTrick(); }
-    });
-    if (!reducedMotion) {
-      window.addEventListener("pointermove", function(e){
-        var r = stage.getBoundingClientRect();
-        if (r.bottom < -100 || r.top > window.innerHeight + 100) return;
-        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        pointerNX = Math.max(-1, Math.min(1, (e.clientX - cx) / (window.innerWidth / 2)));
-        pointerNY = Math.max(-1, Math.min(1, (cy - e.clientY) / (window.innerHeight / 2)));
-      }, { passive: true });
-    }
-
-    var stageVisible = true;
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function(es){
-        stageVisible = es[0].isIntersecting;
-      }, { threshold: 0.02 }).observe(stage);
-    }
-
     function angleLerp(a, b, t){
       var d = (b - a) % (Math.PI * 2);
       if (d > Math.PI) d -= Math.PI * 2;
@@ -1665,238 +1246,1224 @@ window.__voxelBoot = function(){
       return a + d * t;
     }
 
-    var lastCodeDraw = 0;
-    function renderFrame(t){
-      var now = performance.now();
-      var elapsed = t / 1000;
-      var dt = Math.min(0.05, Math.max(0.001, (t - (renderFrame._pt || t)) / 1000));
-      renderFrame._pt = t;
+    /* ============ character factories ============ */
+    function makeMiner(o){
+      o = o || {};
+      var group = new THREE.Group();
+      group.userData.kind = "miner";
+      function makeLeg(sideX){
+        var pivot = new THREE.Group();
+        pivot.position.set(sideX, 0.72, 0);
+        var leg = box(pivot, 0.38, 0.72, 0.42, M.pants, 0, -0.36, 0);
+        var shoe = box(pivot, 0.4, 0.16, 0.52, M.shoe, 0, -0.64, 0.05);
+        return pivot;
+      }
+      var legL = makeLeg(-0.21), legR = makeLeg(0.21);
+      var torso = box(group, 0.92, 0.78, 0.48, M.shirt, 0, 1.11, 0);
+      if (o.backpack) {
+        box(group, 0.6, 0.55, 0.22, M.terra, 0, 1.12, -0.35);
+        box(group, 0.62, 0.14, 0.24, M.dark, 0, 1.42, -0.35);
+      }
+      function makeArm(sideX){
+        var pivot = new THREE.Group();
+        pivot.position.set(sideX, 1.47, 0);
+        box(pivot, 0.34, 0.55, 0.42, M.shirt, 0, -0.275, 0);
+        box(pivot, 0.34, 0.26, 0.42, M.skin, 0, -0.68, 0);
+        return pivot;
+      }
+      var armL = makeArm(-0.63), armR = makeArm(0.63);
+      if (o.pickaxe) {
+        var pick = new THREE.Group();
+        var handle = box(pick, 0.08, 0.72, 0.08, M.wood, 0, 0, 0);
+        handle.rotation.z = 0.45;
+        var ph1 = box(pick, 0.36, 0.08, 0.08, M.botGray, -0.15, 0.32, 0); ph1.rotation.z = 0.55;
+        var ph2 = box(pick, 0.36, 0.08, 0.08, M.botGray, 0.15, 0.32, 0); ph2.rotation.z = -0.55;
+        pick.position.set(0, -0.78, 0.12);
+        pick.rotation.x = -0.35;
+        armR.add(pick);
+      }
+      var headPivot = new THREE.Group();
+      headPivot.position.set(0, 1.5, 0);
+      var faceMat = new THREE.MeshLambertMaterial({ map: faceOpenT });
+      var head = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.92, 0.94),
+        [M.skin, M.skin, M.hair, M.skin, faceMat, M.hair]);
+      head.position.y = 0.46;
+      head.castShadow = true;
+      headPivot.add(head);
+      group.add(legL); group.add(legR); group.add(armL); group.add(armR); group.add(headPivot);
+      return { group: group, legL: legL, legR: legR, armL: armL, armR: armR,
+        headPivot: headPivot, faceMat: faceMat, torso: torso };
+    }
 
-      /* --- miner: walk / idle --- */
-      var walking = false;
-      if (!reducedMotion && hopStart < 0) {
-        if (walkTarget) {
-          var dx = walkTarget.x - charGroup.position.x;
-          var dz = walkTarget.z - charGroup.position.z;
-          var dist = Math.hypot(dx, dz);
-          if (dist < 0.09) {
-            walkTarget = null;
-            nextWanderAt = now + 2600 + Math.random() * 3200;
-          } else {
-            walking = true;
-            var step = Math.min(dist, 1.15 * dt);
-            charGroup.position.x += (dx / dist) * step;
-            charGroup.position.z += (dz / dist) * step;
-            obstacles.forEach(function(o){
-              var ox = charGroup.position.x - o.x, oz = charGroup.position.z - o.z;
-              var od = Math.hypot(ox, oz);
-              if (od > 0.001 && od < o.r) {
-                charGroup.position.x = o.x + (ox / od) * o.r;
-                charGroup.position.z = o.z + (oz / od) * o.r;
-              }
-            });
-            var targetYaw = Math.atan2(dx, dz);
-            faceYaw = angleLerp(faceYaw, targetYaw, Math.min(1, dt * 7));
-            walkPhase += dt * 9;
-          }
-        } else if (now >= nextWanderAt) {
-          var wa = Math.random() * Math.PI * 2, wr = Math.random() * 1.55;
-          walkTarget = walkTargetClamped(Math.cos(wa) * wr, Math.sin(wa) * wr);
+    function makeRobot(wrench){
+      var group = new THREE.Group();
+      group.userData.kind = "robot";
+      [-0.18, 0.18].forEach(function(lx){
+        box(group, 0.26, 0.4, 0.3, M.botDark, lx, 0.2, 0);
+        box(group, 0.3, 0.1, 0.42, M.botDark, lx, 0.05, 0.04);
+      });
+      box(group, 0.85, 0.72, 0.5, M.botLight, 0, 0.76, 0);
+      var chestMat = new THREE.MeshBasicMaterial({ color: 0x54e0c8 });
+      var chest = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.04), chestMat);
+      chest.position.set(0, 0.82, 0.27);
+      group.add(chest);
+      function makeBotArm(sideX){
+        var pivot = new THREE.Group();
+        pivot.position.set(sideX, 1.05, 0);
+        box(pivot, 0.2, 0.5, 0.2, M.botGray, 0, -0.25, 0);
+        box(pivot, 0.24, 0.14, 0.24, M.botDark, 0, -0.56, 0);
+        return pivot;
+      }
+      var armL = makeBotArm(-0.54), armR = makeBotArm(0.54);
+      if (wrench) {
+        var wr = new THREE.Group();
+        box(wr, 0.07, 0.5, 0.07, M.botGray, 0, 0.1, 0);
+        box(wr, 0.2, 0.16, 0.08, M.botGray, 0, 0.4, 0);
+        wr.position.set(0, -0.62, 0.05);
+        wr.rotation.x = -0.4;
+        armR.add(wr);
+      }
+      group.add(armL); group.add(armR);
+      var headPivot = new THREE.Group();
+      headPivot.position.set(0, 1.12, 0);
+      var head = box(headPivot, 0.62, 0.52, 0.55, M.botLight, 0, 0.28, 0);
+      var face = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.03),
+        new THREE.MeshBasicMaterial({ color: 0x0a141c }));
+      face.position.set(0, 0.28, 0.29);
+      headPivot.add(face);
+      var eyeMat = new THREE.MeshBasicMaterial({ color: 0x54e0c8 });
+      [-0.13, 0.13].forEach(function(ex){
+        var eye = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.02), eyeMat);
+        eye.position.set(ex, 0.32, 0.31);
+        headPivot.add(eye);
+      });
+      var antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.34, 6), M.botDark);
+      antenna.position.y = 0.7;
+      headPivot.add(antenna);
+      var tipMat = new THREE.MeshBasicMaterial({ color: 0xff5544 });
+      var tip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.11), tipMat);
+      tip.position.y = 0.92;
+      headPivot.add(tip);
+      group.add(headPivot);
+      var hit = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.1, 1.05), hitMat);
+      hit.position.y = 0.95;
+      group.add(hit);
+      return { group: group, armL: armL, armR: armR, headPivot: headPivot, chestMat: chestMat, tipMat: tipMat };
+    }
+
+    function makeDesk(withMonitor){
+      var g = new THREE.Group();
+      var top = box(g, 1.7, 0.1, 0.75, M.wood, 0, 0.62, 0);
+      [[-0.78, -0.3], [0.78, -0.3], [-0.78, 0.3], [0.78, 0.3]].forEach(function(p){
+        box(g, 0.09, 0.62, 0.09, M.wood, p[0], 0.31, p[1]);
+      });
+      if (withMonitor) {
+        box(g, 0.09, 0.34, 0.09, M.dark, -0.15, 0.84, -0.16);
+        var mon = new THREE.Group();
+        mon.position.set(-0.15, 1.24, -0.16);
+        mon.rotation.x = -0.08;
+        box(mon, 1.08, 0.66, 0.05, M.frame, 0, 0, 0);
+        var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.56),
+          new THREE.MeshBasicMaterial({ map: codeCv.tex }));
+        scr.position.z = 0.028;
+        mon.add(scr);
+        g.add(mon);
+        box(g, 0.92, 0.045, 0.32, M.dark, -0.12, 0.69, 0.16);
+      }
+      /* chair */
+      box(g, 0.48, 0.07, 0.45, plain(0x2e4a8f), -0.1, 0.42, 0.62);
+      var back = box(g, 0.48, 0.55, 0.06, plain(0x2e4a8f), -0.1, 0.78, 0.84);
+      back.rotation.x = 0.12;
+      return g;
+    }
+
+    function makeRack(){
+      var g = new THREE.Group();
+      box(g, 0.72, 1.45, 0.46, plain(0x232528), 0, 0.73, 0);
+      var leds = [];
+      var ledCols = [0x7ee787, 0xffc24d, 0xff6b57];
+      for (var ri = 0; ri < 4; ri++) {
+        box(g, 0.62, 0.27, 0.03, plain(0x303337), 0, 0.32 + ri * 0.34, 0.24);
+        for (var rj = 0; rj < 3; rj++) {
+          var ledMat = new THREE.MeshBasicMaterial({ color: ledCols[(ri + rj) % 3] });
+          var led = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.02), ledMat);
+          led.position.set(-0.22 + rj * 0.22, 0.32 + ri * 0.34, 0.265);
+          g.add(led);
+          leds.push({ mat: ledMat, bright: ledCols[(ri + rj) % 3], next: Math.random() * 900, on: true });
         }
       }
-      if (!walking) faceYaw = angleLerp(faceYaw, CHAR_BASE_ROT + headYaw * 0.35, Math.min(1, dt * 3));
-      charGroup.rotation.y = faceYaw;
+      return { group: g, leds: leds };
+    }
 
-      /* --- miner: hop + mine --- */
-      var hopY = 0;
-      if (hopStart >= 0) {
-        var hp = (now - hopStart) / 550;
-        if (hp >= 1) {
-          hopStart = -1;
-          charGroup.scale.y = 1;
-        } else {
-          hopY = Math.sin(hp * Math.PI) * 0.85;
-          var ease = 1 - Math.pow(1 - hp, 3);
-          charGroup.rotation.y = faceYaw + ease * Math.PI * 2;
-          if (hp > 0.82) charGroup.scale.y = 0.84 + (hp - 0.82) / 0.18 * 0.16;
+    function makeRocket(scale){
+      var g = new THREE.Group();
+      g.userData.kind = "rocket";
+      var pad = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 0.12, 8), plain(0x55565a));
+      pad.position.y = 0.06; pad.receiveShadow = true;
+      g.add(pad);
+      var rocket = new THREE.Group();
+      var body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.85, 12), M.white);
+      body.position.y = 0.55; body.castShadow = true;
+      var nose = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.38, 12), M.terra);
+      nose.position.y = 1.16; nose.castShadow = true;
+      var win = new THREE.Mesh(new THREE.CircleGeometry(0.075, 16), plain(0x1c2a44));
+      win.position.set(0, 0.78, 0.175);
+      rocket.add(body); rocket.add(nose); rocket.add(win);
+      for (var fi = 0; fi < 3; fi++) {
+        var fin = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.34, 0.2), M.terra);
+        var fa = fi * Math.PI * 2 / 3;
+        fin.position.set(Math.cos(fa) * 0.2, 0.24, Math.sin(fa) * 0.2);
+        fin.rotation.y = -fa;
+        fin.castShadow = true;
+        rocket.add(fin);
+      }
+      var flame = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.5, 10),
+        new THREE.MeshBasicMaterial({ color: 0xff9a3d, transparent: true, opacity: 0.9 }));
+      flame.rotation.x = Math.PI;
+      flame.position.y = -0.15;
+      flame.visible = false;
+      rocket.add(flame);
+      var light = new THREE.PointLight(0xffa94d, 0, 7, 2);
+      light.position.y = 0.2;
+      rocket.add(light);
+      if (scale && scale !== 1) rocket.scale.setScalar(scale);
+      g.add(rocket);
+      var hit = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.9, 0.9), hitMat);
+      hit.position.y = 0.85;
+      g.add(hit);
+      return { group: g, rocket: rocket, flame: flame, light: light };
+    }
+
+    function makeTorch(){
+      var g = new THREE.Group();
+      var stick = box(g, 0.13, 0.55, 0.13, lam(tex64(function(x){ speckle(x, 64, 64, "#6b4a2f", ["#5d3f28", "#7a5537"], 120); })), 0, 0.28, 0);
+      var flame = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.2),
+        new THREE.MeshBasicMaterial({ color: 0xffb347 }));
+      flame.position.y = 0.68;
+      var light = new THREE.PointLight(0xffa94d, 0.6, 6, 2);
+      light.position.y = 0.85;
+      g.add(flame); g.add(light);
+      return { group: g, flame: flame, light: light, ph: Math.random() * 10 };
+    }
+
+    function makeSign(text, w, h){
+      var g = new THREE.Group();
+      box(g, 0.09, 0.7, 0.09, M.wood, -w / 2 + 0.15, 0.35, 0);
+      box(g, 0.09, 0.7, 0.09, M.wood, w / 2 - 0.15, 0.35, 0);
+      var board = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.07),
+        [M.wood, M.wood, M.wood, M.wood, lam(signTex(text)), M.wood]);
+      board.position.y = 0.7 + h / 2;
+      board.castShadow = true;
+      g.add(board);
+      return g;
+    }
+
+    function makeCodeBlock(){
+      var t = cnv(128, 128, function(g, w, h){
+        g.fillStyle = "#14100c"; g.fillRect(0, 0, w, h);
+        g.strokeStyle = "#c9a86a"; g.lineWidth = 5; g.strokeRect(6, 6, w - 12, h - 12);
+        g.fillStyle = "#ecd9ab";
+        g.font = "bold 52px monospace";
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText("</>", w / 2, h / 2 + 4);
+      }).tex;
+      var m = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 0.52), lam(t));
+      m.userData.kind = "code";
+      m.castShadow = true;
+      var hit = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), hitMat);
+      m.add(hit);
+      return m;
+    }
+
+    /* particle bursts (shared pool, world-space per scene) */
+    function makeBursts(scene){
+      var cols = [0xc9a86a, 0x8fa98f, 0xc97e63, 0xe8dcc0];
+      var pool = [];
+      for (var i = 0; i < 28; i++) {
+        var m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1),
+          new THREE.MeshBasicMaterial({ color: cols[i % 4] }));
+        m.visible = false;
+        scene.add(m);
+        pool.push({ mesh: m, vel: new THREE.Vector3(), life: 1 });
+      }
+      return {
+        fire: function(origin, spread){
+          spread = spread || 1;
+          pool.forEach(function(p){
+            p.life = 0;
+            p.mesh.visible = true;
+            p.mesh.position.copy(origin);
+            p.vel.set((Math.random() - 0.5) * 2.6 * spread,
+              1.6 + Math.random() * 2.2 * spread,
+              (Math.random() - 0.5) * 2.6 * spread);
+            p.mesh.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+            p.mesh.scale.setScalar(1);
+          });
+        },
+        update: function(dt){
+          pool.forEach(function(p){
+            if (!p.mesh.visible) return;
+            p.life += dt;
+            if (p.life >= 0.75) { p.mesh.visible = false; return; }
+            p.vel.y -= 4.2 * dt;
+            p.mesh.position.addScaledVector(p.vel, dt);
+            p.mesh.rotation.x += 0.08; p.mesh.rotation.y += 0.06;
+            p.mesh.scale.setScalar(Math.max(0.01, 1 - p.life / 0.75));
+          });
         }
-      }
-      if (mineStart >= 0) {
-        var mp = (now - mineStart) / 420;
-        if (mp >= 1) { mineStart = -1; armR.rotation.x = 0; }
-        else if (mp < 0.35) armR.rotation.x = -2.3 * (mp / 0.35);
-        else armR.rotation.x = -2.3 + (mp - 0.35) / 0.65 * 2.8;
-      }
+      };
+    }
 
-      /* --- miner limbs --- */
-      var breathe = Math.sin(elapsed * 2.2);
-      torso.scale.y = 1 + breathe * 0.015;
-      if (walking) {
-        var sw = Math.sin(walkPhase);
-        legL.rotation.x = sw * 0.65;
-        legR.rotation.x = -sw * 0.65;
-        armL.rotation.x = -sw * 0.5;
-        if (mineStart < 0) armR.rotation.x = sw * 0.5;
-      } else {
-        legL.rotation.x *= 0.85; legR.rotation.x *= 0.85;
-        armL.rotation.x = Math.sin(elapsed * 1.6) * 0.12;
-        if (mineStart < 0) armR.rotation.x = Math.sin(elapsed * 1.6 + Math.PI) * 0.12;
-      }
-      charGroup.position.y = CHAR_Y + hopY + (walking ? Math.abs(Math.sin(walkPhase)) * 0.05 : Math.sin(elapsed * 2.2) * 0.03);
-
-      /* --- miner: blink + head tracking --- */
-      if (!blinking && now >= nextBlink) {
-        blinking = true;
-        faceMat.map = faceBlinkT; faceMat.needsUpdate = true;
+    function blinkUpdate(rig, now){
+      if (!rig._blinking && now >= rig._nextBlink) {
+        rig._blinking = true;
+        rig.faceMat.map = faceBlinkT; rig.faceMat.needsUpdate = true;
         setTimeout(function(){
-          faceMat.map = faceOpenT; faceMat.needsUpdate = true;
-          blinking = false;
-          nextBlink = performance.now() + 2400 + Math.random() * 2200;
+          rig.faceMat.map = faceOpenT; rig.faceMat.needsUpdate = true;
+          rig._blinking = false;
+          rig._nextBlink = performance.now() + 2400 + Math.random() * 2200;
         }, 130);
       }
-      var tYaw = pointerNX * 0.55, tPitch = -pointerNY * 0.3;
-      headYaw += (tYaw - headYaw) * 0.07;
-      headPitch += (tPitch - headPitch) * 0.07;
-      headPivot.rotation.y = headYaw + Math.sin(elapsed * 0.7) * 0.04;
-      headPivot.rotation.x = headPitch;
+    }
+    function newRigState(){
+      return { _blinking: false, _nextBlink: performance.now() + 1800 + Math.random() * 1800 };
+    }
 
-      /* --- scroll farewell wave (miner) --- */
-      var heroProg = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
-      if (heroProg > 0.55 && waveArmed && waveStart < 0 && mineStart < 0) { waveStart = now; waveArmed = false; }
-      if (heroProg < 0.25) waveArmed = true;
-      if (waveStart >= 0) {
-        var wp = (now - waveStart) / 1400;
-        if (wp >= 1) { waveStart = -1; armR.rotation.z = 0; }
-        else armR.rotation.z = 2.45 + Math.sin(now * 0.012) * 0.32;
-      }
+    /* ============ scene builders ============ */
+    var TOP_Y = 0.5;
 
-      /* --- robot life --- */
-      botHeadPivot.rotation.y = Math.sin(elapsed * 0.9) * 0.4;
-      botArmL.rotation.x = Math.sin(elapsed * 1.4) * 0.1;
-      botArmR.rotation.x = Math.sin(elapsed * 1.4 + Math.PI) * 0.1;
-      chestMat.color.setHSL(0.45, 0.7, 0.45 + Math.sin(elapsed * 3) * 0.12);
-      tipMat.color.setHex(Math.floor(elapsed * 1.4) % 2 === 0 ? 0xff5544 : 0x571a12);
-      /* robot waves when miner comes close */
-      var md = Math.hypot(charGroup.position.x - robot.position.x, charGroup.position.z - robot.position.z);
-      if (md < 1.2 && robotWaveStart < 0 && now > robotWaveCooldownUntil) {
-        robotWaveStart = now; robotWaveCooldownUntil = now + 6000;
-      }
-      if (robotWaveStart >= 0) {
-        var rwp = (now - robotWaveStart) / 1200;
-        if (rwp >= 1) { robotWaveStart = -1; botArmL.rotation.z = 0; }
-        else botArmL.rotation.z = -2.45 + Math.sin(now * 0.011) * 0.3;
-      }
-      /* robot dance */
-      if (robotDanceStart >= 0) {
-        var dp = (now - robotDanceStart) / 1600;
-        if (dp >= 1) {
-          robotDanceStart = -1;
-          robot.rotation.y = 0.75; robot.position.y = TOP_Y;
-          botArmL.rotation.z = 0; botArmR.rotation.z = 0;
-        } else {
-          robot.rotation.y = 0.75 + (1 - Math.pow(1 - dp, 3)) * Math.PI * 4;
-          robot.position.y = TOP_Y + Math.abs(Math.sin(now * 0.014)) * 0.16;
-          var lift = Math.sin(dp * Math.PI);
-          botArmL.rotation.z = -2.2 * lift + Math.sin(now * 0.02) * 0.3 * lift;
-          botArmR.rotation.z = 2.2 * lift + Math.cos(now * 0.02) * 0.3 * lift;
+    function baseLights(scene){
+      scene.add(new THREE.HemisphereLight(0xfff2d8, 0x2a2118, 0.85));
+      var sun = new THREE.DirectionalLight(0xffe9c4, 1.15);
+      sun.position.set(4, 8, 3);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.camera.left = -4; sun.shadow.camera.right = 4;
+      sun.shadow.camera.top = 4; sun.shadow.camera.bottom = -4;
+      scene.add(sun);
+    }
+    function grassBlocks(scene, radius){
+      var g = new THREE.Group();
+      g.userData.kind = "ground";
+      for (var gx = -2; gx <= 2; gx++) {
+        for (var gz = -2; gz <= 2; gz++) {
+          var dist = Math.sqrt(gx * gx + gz * gz);
+          if (dist > radius) continue;
+          addB(g, gx, 0, gz, grassMats);
+          if (dist < radius - 0.4 && Math.random() < 0.88) addB(g, gx, -1, gz, M.dirt);
+          if (dist < 1.6 && Math.random() < 0.65) addB(g, gx, -2, gz, Math.random() < 0.5 ? M.dirt : M.stone);
         }
       }
+      addB(g, 0, -3, 0, M.stone);
+      addB(g, 0, -4, 0, M.stone);
+      scene.add(g);
+      return g;
+    }
+    function addB(parent, x, y, z, mats){
+      var m = new THREE.Mesh(blockGeo, mats);
+      m.position.set(x, y, z);
+      m.castShadow = true; m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    }
+    function flowersTufts(parent){
+      var stemM = plain(0x5d9c42);
+      var cols = [0xc97e63, 0xc9a86a, 0xe8dcc0, 0x8fa98f];
+      [[-2.2, 0.4], [2.3, -0.3], [-0.6, -2.3], [1.2, 2.2], [-2.0, 1.6]].forEach(function(pos, i){
+        var f = new THREE.Group();
+        var stem = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.05), stemM);
+        stem.position.y = 0.15;
+        var headF = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.16), plain(cols[i % 4]));
+        headF.position.y = 0.36;
+        f.add(stem); f.add(headF);
+        f.position.set(pos[0], TOP_Y, pos[1]);
+        parent.add(f);
+      });
+      for (var ti = 0; ti < 7; ti++) {
+        var tuft = new THREE.Group();
+        for (var tj = 0; tj < 3; tj++) {
+          var blade = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.24, 0.12), plain(0x6aa84c));
+          blade.position.y = 0.12;
+          blade.rotation.y = tj * 1.05;
+          blade.rotation.z = (Math.random() - 0.5) * 0.4;
+          tuft.add(blade);
+        }
+        var ang = Math.random() * Math.PI * 2, rr = 1.5 + Math.random() * 0.9;
+        tuft.position.set(Math.cos(ang) * rr, TOP_Y, Math.sin(ang) * rr);
+        parent.add(tuft);
+      }
+    }
 
-      /* --- rocket launch --- */
-      if (launchStart >= 0) {
-        var lp = (now - launchStart) / 1000;
-        if (lp < 0.3) {
-          rocket.position.x = (Math.random() - 0.5) * 0.03;
-          rocket.position.z = (Math.random() - 0.5) * 0.03;
-          flameOuter.visible = true;
-          flameOuter.scale.setScalar(0.5 + Math.random() * 0.3);
-          rocketLight.intensity = 0.8;
-        } else if (lp < 2.1) {
-          var lt = (lp - 0.3) / 1.8;
-          rocket.position.y = lt * lt * 16;
-          rocket.position.x *= 0.9; rocket.position.z *= 0.9;
-          flameOuter.visible = true;
-          flameOuter.scale.set(1, 1.6 + Math.random() * 0.7, 1);
-          rocketLight.intensity = 1.6;
-          if (Math.random() < 0.5) {
-            burstAt(new THREE.Vector3(rocketGrp.position.x, TOP_Y + 0.4, rocketGrp.position.z), 0.6);
+    /* ---- HERO scene (full diorama) ---- */
+    function buildHero(S){
+      baseLights(S.scene);
+      var bursts = makeBursts(S.scene);
+      var island = grassBlocks(S.scene, 2.65);
+      flowersTufts(island);
+
+      var desk = makeDesk(true);
+      desk.position.set(-1.35, TOP_Y, 0.95);
+      desk.rotation.y = 0.55;
+      S.scene.add(desk);
+      var mugPos = new THREE.Vector3();
+      var steams = [];
+      for (var si = 0; si < 3; si++) {
+        var puff = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.07),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 }));
+        puff.position.set(0.62, 0.95, 0.1);
+        desk.add(puff);
+        steams.push({ mesh: puff, ph: si / 3 });
+      }
+
+      var rack = makeRack();
+      rack.group.position.set(1.85, TOP_Y, -1.35);
+      rack.group.rotation.y = -0.55;
+      S.scene.add(rack.group);
+
+      var rk = makeRocket(1);
+      rk.group.position.set(1.7, TOP_Y, 1.2);
+      S.scene.add(rk.group);
+
+      var miner = makeMiner({ pickaxe: true });
+      miner.group.position.set(0.3, TOP_Y, 0.3);
+      S.scene.add(miner.group);
+
+      var robot = makeRobot(false);
+      robot.group.position.set(-1.5, TOP_Y, -0.9);
+      robot.group.rotation.y = 0.75;
+      S.scene.add(robot.group);
+
+      var codeBlock = makeCodeBlock();
+      S.scene.add(codeBlock);
+
+      var torches = [];
+      [[-1.7, -1.25], [1.85, -1.0]].forEach(function(pos){
+        var tc = makeTorch();
+        tc.group.position.set(pos[0], TOP_Y, pos[1]);
+        S.scene.add(tc.group);
+        torches.push(tc);
+      });
+
+      var debris = [];
+      for (var di = 0; di < 5; di++) {
+        var dm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28),
+          [M.grassSide, M.dirt, M.stone][di % 3]);
+        dm.castShadow = true;
+        S.scene.add(dm);
+        debris.push({ mesh: dm, r: 2.7 + Math.random() * 0.9, h: 0.9 + Math.random() * 1.1,
+          sp: 0.12 + Math.random() * 0.12, ph: Math.random() * Math.PI * 2 });
+      }
+
+      var st = {
+        miner: miner, robot: robot, bursts: bursts, torches: torches, debris: debris,
+        steams: steams, leds: rack.leds, rocket: rk,
+        pose: Object.assign(newRigState(), {
+          hopStart: -1, mineStart: -1, waveStart: -1, waveArmed: true,
+          walkTarget: null, walkPhase: 0, nextWanderAt: performance.now() + 2600,
+          robotDanceStart: -1, robotWaveStart: -1, robotWaveCd: 0, launchStart: -1,
+          codeSpinUntil: 0, headYaw: 0, headPitch: 0, faceYaw: 0.55
+        })
+      };
+      var obstacles = [
+        { x: -1.5, z: -0.9, r: 0.62 }, { x: -1.35, z: 0.95, r: 1.0 },
+        { x: 1.85, z: -1.35, r: 0.55 }, { x: 1.7, z: 1.2, r: 0.6 }
+      ];
+      function clampWalk(x, z){
+        var d = Math.hypot(x, z), maxR = 2.0;
+        if (d > maxR) { x *= maxR / d; z *= maxR / d; }
+        return { x: x, z: z };
+      }
+      S.interactives = [
+        { root: miner.group, kind: "miner" }, { root: robot.group, kind: "robot" },
+        { root: rk.group, kind: "rocket" }, { root: codeBlock, kind: "code" },
+        { root: island, kind: "ground" }
+      ];
+      S.primary = function(){ doMinerTrick(); };
+      S.onKind = function(kind, point){
+        if (kind === "miner") doMinerTrick();
+        else if (kind === "robot") doRobotDance();
+        else if (kind === "rocket") doLaunch();
+        else if (kind === "code") doCodeSpin();
+        else if (kind === "ground" && point) st.pose.walkTarget = clampWalk(point.x, point.z);
+      };
+      function doMinerTrick(){
+        if (reducedMotion) return;
+        var now = performance.now();
+        if (st.pose.hopStart >= 0 && now - st.pose.hopStart < 550) return;
+        st.pose.hopStart = now; st.pose.mineStart = now;
+        bursts.fire(new THREE.Vector3(miner.group.position.x, TOP_Y + 0.5, miner.group.position.z + 0.4), 1);
+        dispatchVoxel("mine");
+        setTimeout(function(){ dispatchVoxel("hop"); }, 170);
+      }
+      function doRobotDance(){
+        if (reducedMotion) return;
+        var now = performance.now();
+        if (st.pose.robotDanceStart >= 0 && now - st.pose.robotDanceStart < 1600) return;
+        st.pose.robotDanceStart = now;
+        bursts.fire(new THREE.Vector3(robot.group.position.x, TOP_Y + 1.4, robot.group.position.z), 0.8);
+        dispatchVoxel("beep");
+        setTimeout(function(){ dispatchVoxel("dance"); }, 420);
+      }
+      function doLaunch(){
+        if (reducedMotion || st.pose.launchStart >= 0) return;
+        st.pose.launchStart = performance.now();
+        dispatchVoxel("launch");
+      }
+      function doCodeSpin(){
+        if (reducedMotion) return;
+        st.pose.codeSpinUntil = performance.now() + 950;
+        bursts.fire(codeBlock.position.clone(), 0.7);
+        dispatchVoxel("beep");
+      }
+
+      S.update = function(t, dt, now){
+        var elapsed = t / 1000;
+        var P = st.pose, walking = false;
+        if (P.hopStart < 0) {
+          if (P.walkTarget) {
+            var dx = P.walkTarget.x - miner.group.position.x;
+            var dz = P.walkTarget.z - miner.group.position.z;
+            var dist = Math.hypot(dx, dz);
+            if (dist < 0.09) {
+              P.walkTarget = null;
+              P.nextWanderAt = now + 2600 + Math.random() * 3200;
+            } else {
+              walking = true;
+              var step = Math.min(dist, 1.15 * dt);
+              miner.group.position.x += (dx / dist) * step;
+              miner.group.position.z += (dz / dist) * step;
+              obstacles.forEach(function(o){
+                var ox = miner.group.position.x - o.x, oz = miner.group.position.z - o.z;
+                var od = Math.hypot(ox, oz);
+                if (od > 0.001 && od < o.r) {
+                  miner.group.position.x = o.x + (ox / od) * o.r;
+                  miner.group.position.z = o.z + (oz / od) * o.r;
+                }
+              });
+              P.faceYaw = angleLerp(P.faceYaw, Math.atan2(dx, dz), Math.min(1, dt * 7));
+              P.walkPhase += dt * 9;
+            }
+          } else if (now >= P.nextWanderAt) {
+            var wa = Math.random() * Math.PI * 2, wr = Math.random() * 1.55;
+            P.walkTarget = clampWalk(Math.cos(wa) * wr, Math.sin(wa) * wr);
           }
-        } else if (lp < 3.9) {
-          flameOuter.visible = false;
-          rocketLight.intensity = 0;
-          rocket.visible = false;
-        } else {
-          launchStart = -1;
-          rocket.visible = true;
-          rocket.position.set(0, 0, 0);
-          rocket.scale.setScalar(0.01);
         }
-      } else if (rocket.scale.x < 1) {
-        rocket.scale.setScalar(Math.min(1, rocket.scale.x + dt * 3));
-      }
+        if (!walking) P.faceYaw = angleLerp(P.faceYaw, 0.55 + P.headYaw * 0.35, Math.min(1, dt * 3));
+        miner.group.rotation.y = P.faceYaw;
 
-      /* --- torches, code screen, steam, LEDs, code block, debris --- */
-      torches.forEach(function(tc){
-        tc.light.intensity = 0.55 + Math.sin(elapsed * 23 + tc.ph) * 0.07 + Math.random() * 0.08;
-        var fs = 1 + Math.sin(elapsed * 17 + tc.ph) * 0.12;
-        tc.flame.scale.set(fs, 2 - fs, fs);
-      });
-      if (now - lastCodeDraw > 140) { lastCodeDraw = now; drawCode(now); }
-      steams.forEach(function(s){
-        var cyc = (elapsed * 0.5 + s.ph) % 1;
-        s.mesh.position.set(0.62 + Math.sin((elapsed + s.ph * 6) * 2) * 0.03, 0.9 + cyc * 0.34, 0.1);
-        s.mesh.material.opacity = 0.32 * (1 - cyc);
-        s.mesh.scale.setScalar(0.7 + cyc * 0.9);
-      });
+        var hopY = 0;
+        if (P.hopStart >= 0) {
+          var hp = (now - P.hopStart) / 550;
+          if (hp >= 1) { P.hopStart = -1; miner.group.scale.y = 1; }
+          else {
+            hopY = Math.sin(hp * Math.PI) * 0.85;
+            var ease = 1 - Math.pow(1 - hp, 3);
+            miner.group.rotation.y = P.faceYaw + ease * Math.PI * 2;
+            if (hp > 0.82) miner.group.scale.y = 0.84 + (hp - 0.82) / 0.18 * 0.16;
+          }
+        }
+        if (P.mineStart >= 0) {
+          var mp = (now - P.mineStart) / 420;
+          if (mp >= 1) { P.mineStart = -1; miner.armR.rotation.x = 0; }
+          else if (mp < 0.35) miner.armR.rotation.x = -2.3 * (mp / 0.35);
+          else miner.armR.rotation.x = -2.3 + (mp - 0.35) / 0.65 * 2.8;
+        }
+        var breathe = Math.sin(elapsed * 2.2);
+        miner.torso.scale.y = 1 + breathe * 0.015;
+        if (walking) {
+          var sw = Math.sin(P.walkPhase);
+          miner.legL.rotation.x = sw * 0.65;
+          miner.legR.rotation.x = -sw * 0.65;
+          miner.armL.rotation.x = -sw * 0.5;
+          if (P.mineStart < 0) miner.armR.rotation.x = sw * 0.5;
+        } else {
+          miner.legL.rotation.x *= 0.85; miner.legR.rotation.x *= 0.85;
+          miner.armL.rotation.x = Math.sin(elapsed * 1.6) * 0.12;
+          if (P.mineStart < 0) miner.armR.rotation.x = Math.sin(elapsed * 1.6 + Math.PI) * 0.12;
+        }
+        miner.group.position.y = TOP_Y + hopY + (walking ? Math.abs(Math.sin(P.walkPhase)) * 0.05 : Math.sin(elapsed * 2.2) * 0.03);
+
+        blinkUpdate(miner, now);
+        P.headYaw += (pointerNX * 0.55 - P.headYaw) * 0.07;
+        P.headPitch += ((-pointerNY * 0.3) - P.headPitch) * 0.07;
+        miner.headPivot.rotation.y = P.headYaw + Math.sin(elapsed * 0.7) * 0.04;
+        miner.headPivot.rotation.x = P.headPitch;
+
+        var heroProg = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
+        if (heroProg > 0.55 && P.waveArmed && P.waveStart < 0 && P.mineStart < 0) { P.waveStart = now; P.waveArmed = false; }
+        if (heroProg < 0.25) P.waveArmed = true;
+        if (P.waveStart >= 0) {
+          var wp = (now - P.waveStart) / 1400;
+          if (wp >= 1) { P.waveStart = -1; miner.armR.rotation.z = 0; }
+          else miner.armR.rotation.z = 2.45 + Math.sin(now * 0.012) * 0.32;
+        }
+
+        /* robot */
+        robot.headPivot.rotation.y = Math.sin(elapsed * 0.9) * 0.4;
+        robot.armL.rotation.x = Math.sin(elapsed * 1.4) * 0.1;
+        robot.armR.rotation.x = Math.sin(elapsed * 1.4 + Math.PI) * 0.1;
+        robot.chestMat.color.setHSL(0.45, 0.7, 0.45 + Math.sin(elapsed * 3) * 0.12);
+        robot.tipMat.color.setHex(Math.floor(elapsed * 1.4) % 2 === 0 ? 0xff5544 : 0x571a12);
+        var md = Math.hypot(miner.group.position.x - robot.group.position.x, miner.group.position.z - robot.group.position.z);
+        if (md < 1.2 && P.robotWaveStart < 0 && now > P.robotWaveCd) { P.robotWaveStart = now; P.robotWaveCd = now + 6000; }
+        if (P.robotWaveStart >= 0) {
+          var rwp = (now - P.robotWaveStart) / 1200;
+          if (rwp >= 1) { P.robotWaveStart = -1; robot.armL.rotation.z = 0; }
+          else robot.armL.rotation.z = -2.45 + Math.sin(now * 0.011) * 0.3;
+        }
+        if (P.robotDanceStart >= 0) {
+          var dp = (now - P.robotDanceStart) / 1600;
+          if (dp >= 1) {
+            P.robotDanceStart = -1;
+            robot.group.rotation.y = 0.75; robot.group.position.y = TOP_Y;
+            robot.armL.rotation.z = 0; robot.armR.rotation.z = 0;
+          } else {
+            robot.group.rotation.y = 0.75 + (1 - Math.pow(1 - dp, 3)) * Math.PI * 4;
+            robot.group.position.y = TOP_Y + Math.abs(Math.sin(now * 0.014)) * 0.16;
+            var lift = Math.sin(dp * Math.PI);
+            robot.armL.rotation.z = -2.2 * lift + Math.sin(now * 0.02) * 0.3 * lift;
+            robot.armR.rotation.z = 2.2 * lift + Math.cos(now * 0.02) * 0.3 * lift;
+          }
+        }
+
+        /* rocket */
+        updateRocket(st, rk, now, dt, bursts);
+
+        /* torches / steam / leds / codeblock / debris */
+        torches.forEach(function(tc){
+          tc.light.intensity = 0.55 + Math.sin(elapsed * 23 + tc.ph) * 0.07 + Math.random() * 0.08;
+          var fs = 1 + Math.sin(elapsed * 17 + tc.ph) * 0.12;
+          tc.flame.scale.set(fs, 2 - fs, fs);
+        });
+        steams.forEach(function(s){
+          var cyc = (elapsed * 0.5 + s.ph) % 1;
+          s.mesh.position.set(0.62 + Math.sin((elapsed + s.ph * 6) * 2) * 0.03, 0.92 + cyc * 0.34, 0.1);
+          s.mesh.material.opacity = 0.32 * (1 - cyc);
+          s.mesh.scale.setScalar(0.7 + cyc * 0.9);
+        });
+        tickLeds(st.leds, now);
+        var spinning = now < P.codeSpinUntil;
+        var ca = elapsed * (spinning ? 0.55 : 0.16);
+        codeBlock.position.set(Math.cos(ca) * 2.85, 2.65 + Math.sin(elapsed * 0.9) * 0.16, Math.sin(ca) * 2.85);
+        codeBlock.rotation.y += (spinning ? 0.3 : 0.05) * dt * 8;
+        codeBlock.rotation.x += (spinning ? 0.3 : 0.05) * dt * 3;
+        debris.forEach(function(d){
+          var a = elapsed * d.sp + d.ph;
+          d.mesh.position.set(Math.cos(a) * d.r, d.h + Math.sin(elapsed * 0.8 + d.ph) * 0.15, Math.sin(a) * d.r);
+          d.mesh.rotation.x += 0.004; d.mesh.rotation.y += 0.006;
+        });
+        bursts.update(dt);
+        S.camX = pointerNX * 0.7;
+        S.camY = -pointerNY * 0.35 + heroProg * 0.7;
+      };
+    }
+
+    function tickLeds(leds, now){
       leds.forEach(function(l){
         if (now > l.next) {
           l.on = !l.on;
-          l.mat.color.setHex(l.on ? l.bright : l.dim);
+          l.mat.color.setHex(l.on ? l.bright : 0x232323);
           l.next = now + 160 + Math.random() * 850;
         }
       });
-      var codeSpeed = now < codeSpinUntil ? 0.28 : 0.05;
-      var ca = elapsed * (codeSpinUntil > now ? 0.55 : 0.16);
-      codeBlock.position.set(Math.cos(ca) * 2.85, 2.65 + Math.sin(elapsed * 0.9) * 0.16, Math.sin(ca) * 2.85);
-      codeBlock.rotation.y += codeSpeed * dt * 8;
-      codeBlock.rotation.x += codeSpeed * dt * 3;
-      debris.forEach(function(d){
-        var a = elapsed * d.sp + d.ph;
-        d.mesh.position.set(Math.cos(a) * d.r, d.h + Math.sin(elapsed * 0.8 + d.ph) * 0.15, Math.sin(a) * d.r);
-        d.mesh.rotation.x += 0.004; d.mesh.rotation.y += 0.006;
-      });
+    }
 
-      /* --- particles --- */
-      burstPool.forEach(function(p){
-        if (!p.mesh.visible) return;
-        p.life += dt;
-        if (p.life >= 0.75) { p.mesh.visible = false; return; }
-        p.vel.y -= 4.2 * dt;
-        p.mesh.position.addScaledVector(p.vel, dt);
-        p.mesh.rotation.x += 0.08; p.mesh.rotation.y += 0.06;
-        p.mesh.scale.setScalar(Math.max(0.01, 1 - p.life / 0.75));
-      });
+    function updateRocket(st, rk, now, dt, bursts){
+      var P = st.pose;
+      if (P.launchStart >= 0) {
+        var lp = (now - P.launchStart) / 1000;
+        if (lp < 0.3) {
+          rk.rocket.position.x = (Math.random() - 0.5) * 0.03;
+          rk.rocket.position.z = (Math.random() - 0.5) * 0.03;
+          rk.flame.visible = true;
+          rk.flame.scale.setScalar(0.5 + Math.random() * 0.3);
+          rk.light.intensity = 0.8;
+        } else if (lp < 2.1) {
+          var lt = (lp - 0.3) / 1.8;
+          rk.rocket.position.y = lt * lt * 16;
+          rk.rocket.position.x *= 0.9; rk.rocket.position.z *= 0.9;
+          rk.flame.visible = true;
+          rk.flame.scale.set(1, 1.6 + Math.random() * 0.7, 1);
+          rk.light.intensity = 1.6;
+          if (bursts && Math.random() < 0.5) {
+            bursts.fire(new THREE.Vector3(rk.group.position.x, TOP_Y + 0.4, rk.group.position.z), 0.6);
+          }
+        } else if (lp < 3.9) {
+          rk.flame.visible = false;
+          rk.light.intensity = 0;
+          rk.rocket.visible = false;
+        } else {
+          P.launchStart = -1;
+          rk.rocket.visible = true;
+          rk.rocket.position.set(0, 0, 0);
+          rk.rocket.scale.setScalar(0.01);
+        }
+      } else if (rk.rocket.scale.x < 1) {
+        rk.rocket.scale.setScalar(Math.min(1, rk.rocket.scale.x + dt * 3));
+      }
+    }
 
-      /* --- camera parallax --- */
-      camera.position.x += ((CAM_BASE.x + pointerNX * 0.7) - camera.position.x) * 0.04;
-      camera.position.y += ((CAM_BASE.y - pointerNY * 0.35 + heroProg * 0.7) - camera.position.y) * 0.04;
-      camera.lookAt(0, 1.0, 0);
-      renderer.render(scene, camera);
+    /* ---- PROJECTS scene: launch pad ---- */
+    function buildProjects(S){
+      baseLights(S.scene);
+      var bursts = makeBursts(S.scene);
+      var ground = new THREE.Group();
+      ground.userData.kind = "ground";
+      for (var gx = -2; gx <= 2; gx++) {
+        for (var gz = -1; gz <= 1; gz++) {
+          if (Math.abs(gx) === 2 && Math.abs(gz) === 1) continue;
+          addB(ground, gx, 0, gz, grassMats);
+          addB(ground, gx, -1, gz, M.dirt);
+        }
+      }
+      S.scene.add(ground);
+      var rk = makeRocket(1.7);
+      rk.group.position.set(-0.9, TOP_Y, -0.3);
+      S.scene.add(rk.group);
+      /* crates */
+      var crate1 = box(S.scene, 0.8, 0.8, 0.8, M.wood, 1.5, TOP_Y + 0.4, -0.5);
+      var crate2 = box(S.scene, 0.62, 0.62, 0.62, M.wood, 1.45, TOP_Y + 1.11, -0.45);
+      crate2.rotation.y = 0.4;
+      box(S.scene, 0.7, 0.7, 0.7, M.stone, 2.05, TOP_Y + 0.35, 0.45);
+      var sign = makeSign("SHIPPED", 1.7, 0.55);
+      sign.position.set(0.9, TOP_Y, -1.35);
+      sign.rotation.y = 0.35;
+      S.scene.add(sign);
+      var miner = makeMiner({ pickaxe: true });
+      miner.group.position.set(0.9, TOP_Y, 0.9);
+      miner.group.rotation.y = 0.5;
+      S.scene.add(miner.group);
+      var robot = makeRobot(false);
+      robot.group.position.set(-1.9, TOP_Y, 0.9);
+      robot.group.rotation.y = 1.0;
+      S.scene.add(robot.group);
+      var tc = makeTorch();
+      tc.group.position.set(2.2, TOP_Y, -1.2);
+      S.scene.add(tc.group);
+      var P = Object.assign(newRigState(), { launchStart: -1, danceStart: -1, hopStart: -1, wavePh: Math.random() * 6 });
+      S.interactives = [
+        { root: miner.group, kind: "miner" }, { root: robot.group, kind: "robot" },
+        { root: rk.group, kind: "rocket" }, { root: ground, kind: "ground" }
+      ];
+      S.primary = function(){ doHop(); };
+      S.onKind = function(kind){
+        if (kind === "miner") doHop();
+        else if (kind === "robot") doDance();
+        else if (kind === "rocket") doLaunch();
+      };
+      function doHop(){
+        if (reducedMotion) return;
+        var now = performance.now();
+        if (P.hopStart >= 0 && now - P.hopStart < 550) return;
+        P.hopStart = now;
+        bursts.fire(new THREE.Vector3(miner.group.position.x, TOP_Y + 1.2, miner.group.position.z), 0.9);
+        dispatchVoxel("hop");
+      }
+      function doDance(){
+        if (reducedMotion) return;
+        var now = performance.now();
+        if (P.danceStart >= 0 && now - P.danceStart < 1600) return;
+        P.danceStart = now;
+        bursts.fire(new THREE.Vector3(robot.group.position.x, TOP_Y + 1.4, robot.group.position.z), 0.8);
+        dispatchVoxel("beep");
+        setTimeout(function(){ dispatchVoxel("dance"); }, 420);
+      }
+      function doLaunch(){
+        if (reducedMotion || P.launchStart >= 0) return;
+        P.launchStart = performance.now();
+        dispatchVoxel("launch");
+      }
+      var fakeSt = { pose: P };
+      S.update = function(t, dt, now){
+        var elapsed = t / 1000;
+        /* miner waves in cycles */
+        var cyc = (elapsed + P.wavePh) % 4;
+        miner.armL.rotation.x = Math.sin(elapsed * 1.6) * 0.1;
+        if (cyc < 1.5) miner.armR.rotation.z = 2.45 + Math.sin(now * 0.012) * 0.3;
+        else miner.armR.rotation.z = 0;
+        miner.armR.rotation.x = 0;
+        miner.group.position.y = TOP_Y + Math.sin(elapsed * 2.2) * 0.03;
+        blinkUpdate(miner, now);
+        miner.headPivot.rotation.y = Math.sin(elapsed * 0.6) * 0.25;
+        if (P.hopStart >= 0) {
+          var hp = (now - P.hopStart) / 550;
+          if (hp >= 1) { P.hopStart = -1; miner.group.position.y = TOP_Y; }
+          else miner.group.position.y = TOP_Y + Math.sin(hp * Math.PI) * 0.8;
+        }
+        robot.headPivot.rotation.y = Math.sin(elapsed * 0.8 + 1) * 0.45;
+        robot.armR.rotation.z = 2.3 + Math.sin(elapsed * 2) * 0.15;
+        robot.tipMat.color.setHex(Math.floor(elapsed * 1.4) % 2 === 0 ? 0xff5544 : 0x571a12);
+        if (P.danceStart >= 0) {
+          var dp = (now - P.danceStart) / 1600;
+          if (dp >= 1) { P.danceStart = -1; robot.group.rotation.y = 1.0; robot.group.position.y = TOP_Y; robot.armL.rotation.z = 0; robot.armR.rotation.z = 2.3; }
+          else {
+            robot.group.rotation.y = 1.0 + (1 - Math.pow(1 - dp, 3)) * Math.PI * 4;
+            robot.group.position.y = TOP_Y + Math.abs(Math.sin(now * 0.014)) * 0.16;
+            var lift = Math.sin(dp * Math.PI);
+            robot.armL.rotation.z = -2.2 * lift;
+          }
+        }
+        updateRocket(fakeSt, rk, now, dt, bursts);
+        tc.light.intensity = 0.55 + Math.sin(elapsed * 23 + tc.ph) * 0.07 + Math.random() * 0.08;
+        tc.flame.scale.set(1 + Math.sin(elapsed * 17 + tc.ph) * 0.12, 1, 1);
+        bursts.update(dt);
+      };
+    }
+
+    /* ---- SKILLS scene: coder at desk ---- */
+    function buildSkills(S){
+      baseLights(S.scene);
+      var bursts = makeBursts(S.scene);
+      var ground = new THREE.Group();
+      ground.userData.kind = "ground";
+      for (var gx = -2; gx <= 2; gx++) {
+        for (var gz = -1; gz <= 1; gz++) {
+          if (Math.abs(gx) === 2 && Math.abs(gz) === 1) continue;
+          addB(ground, gx, 0, gz, grassMats);
+          addB(ground, gx, -1, gz, M.dirt);
+        }
+      }
+      S.scene.add(ground);
+      var desk = makeDesk(true);
+      desk.position.set(-0.7, TOP_Y, 0.2);
+      desk.rotation.y = 0.5;
+      S.scene.add(desk);
+      var coder = makeMiner({});
+      coder.group.position.set(-1.08, TOP_Y + 0.34, 1.06);
+      coder.group.rotation.y = Math.PI + 0.5;
+      coder.legL.rotation.x = -1.35; coder.legR.rotation.x = -1.35;
+      S.scene.add(coder.group);
+      var robot = makeRobot(true);
+      robot.group.position.set(1.55, TOP_Y, -0.5);
+      robot.group.rotation.y = -0.7;
+      robot.armR.rotation.z = 2.5;
+      S.scene.add(robot.group);
+      var rack = makeRack();
+      rack.group.position.set(2.1, TOP_Y, -1.4);
+      rack.group.rotation.y = -0.5;
+      S.scene.add(rack.group);
+      var P = Object.assign(newRigState(), { boostUntil: 0, waveStart: -1, hopStart: -1 });
+      S.interactives = [
+        { root: coder.group, kind: "miner" }, { root: robot.group, kind: "robot" },
+        { root: ground, kind: "ground" }
+      ];
+      S.primary = function(){ doBoost(); };
+      S.onKind = function(kind){
+        if (kind === "miner") doBoost();
+        else if (kind === "robot") doBoost();
+      };
+      function doBoost(){
+        if (reducedMotion) return;
+        P.boostUntil = performance.now() + 2200;
+        codeBoostUntil = P.boostUntil;
+        bursts.fire(new THREE.Vector3(coder.group.position.x, TOP_Y + 1.6, coder.group.position.z), 0.7);
+        dispatchVoxel("beep");
+      }
+      S.update = function(t, dt, now){
+        var elapsed = t / 1000;
+        var boost = now < P.boostUntil;
+        var speed = boost ? 26 : 15;
+        coder.armL.rotation.x = -1.12 + Math.sin(elapsed * speed) * 0.09;
+        coder.armR.rotation.x = -1.12 + Math.sin(elapsed * speed + Math.PI) * 0.09;
+        coder.headPivot.rotation.x = 0.22;
+        coder.headPivot.rotation.y = Math.sin(elapsed * 0.8) * 0.08;
+        coder.group.position.y = TOP_Y + 0.34 + Math.sin(elapsed * (boost ? 6 : 2.2)) * 0.012;
+        blinkUpdate(coder, now);
+        robot.headPivot.rotation.y = Math.sin(elapsed * 0.7 + 2) * 0.35;
+        robot.armR.rotation.z = 2.5 + Math.sin(elapsed * 1.8) * 0.12;
+        robot.armL.rotation.x = Math.sin(elapsed * 1.3) * 0.1;
+        robot.tipMat.color.setHex(Math.floor(elapsed * 1.6) % 2 === 0 ? 0xff5544 : 0x571a12);
+        robot.chestMat.color.setHSL(0.45, 0.7, 0.45 + Math.sin(elapsed * 3) * 0.12);
+        tickLeds(rack.leds, now);
+        bursts.update(dt);
+      };
+    }
+
+    /* ---- JOURNEY scene: path walker ---- */
+    function buildJourney(S){
+      baseLights(S.scene);
+      var bursts = makeBursts(S.scene);
+      var ground = new THREE.Group();
+      ground.userData.kind = "ground";
+      S.scene.add(ground);
+      var labelSteps = ["2024", "2025", "2026"];
+      var stepTops = [];
+      for (var i = 0; i < 6; i++) {
+        var hgt = 0.36 * (i + 1);
+        var bx = -1.9 + i * 0.76;
+        var blk = addB(ground, bx, hgt / 2 - 0.36, 0, i % 2 ? M.stone : grassMats);
+        blk.scale.y = hgt;
+        blk.position.y = -0.36 + hgt / 2;
+        stepTops.push({ x: bx, y: -0.36 + hgt });
+        if (i % 2 === 0) {
+          var sp = makeSign(labelSteps[i / 2], 0.85, 0.36);
+          sp.position.set(bx, stepTops[i].y, -0.55);
+          sp.rotation.y = 0.3;
+          ground.add(sp);
+        }
+      }
+      var tc1 = makeTorch(); tc1.group.position.set(-2.15, TOP_Y - 0.36, 0.55); S.scene.add(tc1.group);
+      var tc2 = makeTorch(); tc2.group.position.set(2.15, stepTops[5].y, 0.55); S.scene.add(tc2.group);
+      var miner = makeMiner({ backpack: true });
+      S.scene.add(miner.group);
+      var P = Object.assign(newRigState(), { idx: 0, dir: 1, pauseUntil: 0, phase: 0, hopStart: -1, yaw: Math.PI / 2 });
+      miner.group.position.set(stepTops[0].x, stepTops[0].y, 0);
+      S.interactives = [ { root: miner.group, kind: "miner" }, { root: ground, kind: "ground" } ];
+      S.primary = function(){ doCheer(); };
+      S.onKind = function(kind){ if (kind === "miner") doCheer(); };
+      function doCheer(){
+        if (reducedMotion) return;
+        var now = performance.now();
+        if (P.hopStart >= 0 && now - P.hopStart < 550) return;
+        P.hopStart = now;
+        bursts.fire(new THREE.Vector3(miner.group.position.x, miner.group.position.y + 1.2, miner.group.position.z), 0.9);
+        dispatchVoxel("dance");
+      }
+      S.update = function(t, dt, now){
+        var elapsed = t / 1000;
+        var target = stepTops[P.idx];
+        var dx = target.x - miner.group.position.x;
+        var dy = target.y - miner.group.position.y;
+        var dz = target.z - miner.group.position.z;
+        var dist = Math.hypot(dx, dz);
+        var moving = dist > 0.08 && now > P.pauseUntil && P.hopStart < 0;
+        if (moving) {
+          var sp = 0.85 * dt;
+          miner.group.position.x += (dx / dist) * Math.min(sp, dist);
+          miner.group.position.z += (dz / dist) * Math.min(sp, dist);
+          miner.group.position.y = target.y - Math.abs(dy) * 0.4 + Math.abs(Math.sin(P.phase)) * 0.04;
+          P.yaw = angleLerp(P.yaw, Math.atan2(dx, dz), Math.min(1, dt * 6));
+          P.phase += dt * 8;
+          var sw2 = Math.sin(P.phase);
+          miner.legL.rotation.x = sw2 * 0.6;
+          miner.legR.rotation.x = -sw2 * 0.6;
+          miner.armL.rotation.x = -sw2 * 0.45;
+          miner.armR.rotation.x = sw2 * 0.45;
+        } else if (dist <= 0.08 && now > P.pauseUntil) {
+          miner.group.position.y = target.y;
+          miner.legL.rotation.x *= 0.85; miner.legR.rotation.x *= 0.85;
+          miner.armL.rotation.x = Math.sin(elapsed * 1.6) * 0.1;
+          miner.armR.rotation.x = Math.sin(elapsed * 1.6 + Math.PI) * 0.1;
+          if (now > P.pauseUntil + 1800) {
+            P.idx += P.dir;
+            if (P.idx >= stepTops.length - 1) { P.idx = stepTops.length - 1; P.dir = -1; }
+            if (P.idx <= 0) { P.idx = 0; P.dir = 1; }
+            P.pauseUntil = now + 1400;
+          }
+        }
+        miner.group.rotation.y = P.yaw;
+        blinkUpdate(miner, now);
+        miner.headPivot.rotation.y = moving ? 0 : Math.sin(elapsed * 0.6) * 0.3;
+        if (P.hopStart >= 0) {
+          var hp = (now - P.hopStart) / 550;
+          if (hp >= 1) P.hopStart = -1;
+          else miner.group.position.y += Math.sin(hp * Math.PI) * 0.7;
+        }
+        [tc1, tc2].forEach(function(tc){
+          tc.light.intensity = 0.55 + Math.sin(elapsed * 23 + tc.ph) * 0.07 + Math.random() * 0.08;
+          var fs = 1 + Math.sin(elapsed * 17 + tc.ph) * 0.12;
+          tc.flame.scale.set(fs, 2 - fs, fs);
+        });
+        bursts.update(dt);
+      };
+    }
+
+    /* ---- CERTIFICATIONS scene: trophy miner ---- */
+    function buildCerts(S){
+      baseLights(S.scene);
+      var bursts = makeBursts(S.scene);
+      var ground = new THREE.Group();
+      ground.userData.kind = "ground";
+      for (var gx = -2; gx <= 2; gx++) {
+        for (var gz = -1; gz <= 1; gz++) {
+          if (Math.abs(gx) === 2 && Math.abs(gz) === 1) continue;
+          addB(ground, gx, 0, gz, grassMats);
+          addB(ground, gx, -1, gz, M.dirt);
+        }
+      }
+      S.scene.add(ground);
+      var ped = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 0.5, 8), M.stone);
+      ped.position.set(0.7, TOP_Y + 0.25, -0.3);
+      ped.castShadow = true; ped.receiveShadow = true;
+      S.scene.add(ped);
+      var trophy = new THREE.Group();
+      var cup = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.2, 0.52, 14), M.goldPhong);
+      cup.position.y = 0.62; cup.castShadow = true;
+      var rim = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.045, 8, 20), M.goldPhong);
+      rim.rotation.x = Math.PI / 2; rim.position.y = 0.88;
+      var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.3, 10), M.goldPhong);
+      stem.position.y = 0.24;
+      var base = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.55), M.wood);
+      base.position.y = 0.07; base.castShadow = true;
+      trophy.add(cup); trophy.add(rim); trophy.add(stem); trophy.add(base);
+      [-1, 1].forEach(function(sd){
+        var handle = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.045, 8, 16, Math.PI), M.goldPhong);
+        handle.position.set(sd * 0.34, 0.68, 0);
+        handle.rotation.z = sd > 0 ? -Math.PI / 2 : Math.PI / 2;
+        trophy.add(handle);
+      });
+      trophy.position.set(0.7, TOP_Y + 0.5, -0.3);
+      S.scene.add(trophy);
+      var sparkles = [];
+      for (var si = 0; si < 8; si++) {
+        var sp = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.09),
+          new THREE.MeshBasicMaterial({ color: 0xecd9ab }));
+        S.scene.add(sp);
+        sparkles.push({ mesh: sp, ph: si * 0.85, r: 0.7 + Math.random() * 0.35, h: 0.4 + Math.random() * 0.9 });
+      }
+      var miner = makeMiner({});
+      miner.group.position.set(-0.85, TOP_Y, 0.55);
+      miner.group.rotation.y = 0.85;
+      S.scene.add(miner.group);
+      var cert = box(miner.armR, 0.52, 0.38, 0.04, M.white, 0, -0.85, 0.1);
+      cert.rotation.x = -0.3;
+      var P = Object.assign(newRigState(), { hopStart: -1 });
+      S.interactives = [ { root: miner.group, kind: "miner" }, { root: ground, kind: "ground" } ];
+      S.primary = function(){ doCheer(); };
+      S.onKind = function(kind){ if (kind === "miner") doCheer(); };
+      function doCheer(){
+        if (reducedMotion) return;
+        var now = performance.now();
+        if (P.hopStart >= 0 && now - P.hopStart < 550) return;
+        P.hopStart = now;
+        bursts.fire(new THREE.Vector3(0.7, TOP_Y + 1.6, -0.3), 1.1);
+        dispatchVoxel("dance");
+      }
+      S.update = function(t, dt, now){
+        var elapsed = t / 1000;
+        miner.armR.rotation.x = -2.55 + Math.sin(elapsed * 1.8) * 0.06; /* trophy arm up */
+        miner.armL.rotation.x = Math.sin(elapsed * 1.6) * 0.1;
+        miner.group.position.y = TOP_Y + Math.sin(elapsed * 2.2) * 0.03;
+        miner.headPivot.rotation.y = Math.sin(elapsed * 0.6 + 1) * 0.22;
+        blinkUpdate(miner, now);
+        if (P.hopStart >= 0) {
+          var hp = (now - P.hopStart) / 550;
+          if (hp >= 1) P.hopStart = -1;
+          else miner.group.position.y += Math.sin(hp * Math.PI) * 0.75;
+        }
+        trophy.rotation.y = elapsed * 0.5;
+        sparkles.forEach(function(s){
+          var a = elapsed * 1.4 + s.ph;
+          s.mesh.position.set(0.7 + Math.cos(a) * s.r, TOP_Y + 0.9 + s.h + Math.sin(elapsed * 2 + s.ph) * 0.12, -0.3 + Math.sin(a) * s.r);
+          var tw = 0.6 + Math.abs(Math.sin(elapsed * 3 + s.ph * 2)) * 0.9;
+          s.mesh.scale.setScalar(tw);
+          s.mesh.rotation.y += 0.05;
+        });
+        bursts.update(dt);
+      };
+    }
+
+    /* ---- CONTACT scene: waving duo + sign + laptop ---- */
+    function buildContact(S){
+      baseLights(S.scene);
+      var bursts = makeBursts(S.scene);
+      var ground = new THREE.Group();
+      ground.userData.kind = "ground";
+      for (var gx = -2; gx <= 2; gx++) {
+        for (var gz = -1; gz <= 1; gz++) {
+          if (Math.abs(gx) === 2 && Math.abs(gz) === 1) continue;
+          addB(ground, gx, 0, gz, grassMats);
+          addB(ground, gx, -1, gz, M.dirt);
+        }
+      }
+      S.scene.add(ground);
+      var sign = makeSign("LET'S BUILD", 2.3, 0.72);
+      sign.position.set(0, TOP_Y, -1.35);
+      S.scene.add(sign);
+      /* laptop */
+      var laptop = new THREE.Group();
+      laptop.position.set(0, TOP_Y, 0.85);
+      laptop.rotation.y = 0.25;
+      box(laptop, 0.85, 0.05, 0.6, M.dark, 0, 0.03, 0);
+      var lapScreen = new THREE.Group();
+      lapScreen.position.set(0, 0.05, -0.28);
+      lapScreen.rotation.x = -0.35;
+      box(lapScreen, 0.85, 0.55, 0.04, M.frame, 0, 0.28, 0);
+      var lapScr = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.46),
+        new THREE.MeshBasicMaterial({ map: codeCv.tex }));
+      lapScr.position.set(0, 0.28, 0.025);
+      lapScreen.add(lapScr);
+      laptop.add(lapScreen);
+      S.scene.add(laptop);
+      /* pixel heart */
+      var heart = new THREE.Group();
+      var heartRows = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."];
+      heartRows.forEach(function(row, ry){
+        for (var cx = 0; cx < row.length; cx++) {
+          if (row[cx] !== "X") continue;
+          var cell = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.11), plain(0xd2504c));
+          cell.position.set((cx - 3) * 0.12, (5 - ry) * 0.12, 0);
+          heart.add(cell);
+        }
+      });
+      heart.position.set(0, TOP_Y + 2.35, -1.1);
+      S.scene.add(heart);
+      var miner = makeMiner({});
+      miner.group.position.set(-1.05, TOP_Y, 0.35);
+      miner.group.rotation.y = 0.6;
+      S.scene.add(miner.group);
+      var robot = makeRobot(false);
+      robot.group.position.set(1.15, TOP_Y, 0.3);
+      robot.group.rotation.y = -0.55;
+      S.scene.add(robot.group);
+      var P = Object.assign(newRigState(), { hopStart: -1 });
+      S.interactives = [
+        { root: miner.group, kind: "miner" }, { root: robot.group, kind: "robot" },
+        { root: ground, kind: "ground" }
+      ];
+      S.primary = function(){ doWave(); };
+      S.onKind = function(kind){ if (kind === "miner" || kind === "robot") doWave(); };
+      function doWave(){
+        if (reducedMotion) return;
+        var now = performance.now();
+        if (P.hopStart >= 0 && now - P.hopStart < 550) return;
+        P.hopStart = now;
+        bursts.fire(new THREE.Vector3(miner.group.position.x, TOP_Y + 1.9, miner.group.position.z), 0.9);
+        dispatchVoxel("beep");
+      }
+      S.update = function(t, dt, now){
+        var elapsed = t / 1000;
+        miner.armR.rotation.z = 2.45 + Math.sin(now * 0.012) * 0.32;
+        miner.armL.rotation.x = Math.sin(elapsed * 1.6) * 0.1;
+        miner.group.position.y = TOP_Y + Math.sin(elapsed * 2.2) * 0.03;
+        miner.headPivot.rotation.y = Math.sin(elapsed * 0.7) * 0.15;
+        blinkUpdate(miner, now);
+        robot.armL.rotation.z = -2.45 + Math.sin(now * 0.012 + 1.6) * 0.32;
+        robot.armR.rotation.x = Math.sin(elapsed * 1.4) * 0.1;
+        robot.headPivot.rotation.y = Math.sin(elapsed * 0.8 + 2) * 0.3;
+        robot.tipMat.color.setHex(Math.floor(elapsed * 1.4) % 2 === 0 ? 0xff5544 : 0x571a12);
+        robot.chestMat.color.setHSL(0.45, 0.7, 0.45 + Math.sin(elapsed * 3) * 0.12);
+        heart.position.y = TOP_Y + 2.35 + Math.sin(elapsed * 1.6) * 0.12;
+        heart.rotation.y = elapsed * 0.8;
+        if (P.hopStart >= 0) {
+          var hp = (now - P.hopStart) / 550;
+          if (hp >= 1) P.hopStart = -1;
+          else {
+            var hy = Math.sin(hp * Math.PI) * 0.6;
+            miner.group.position.y += hy;
+            robot.group.position.y = TOP_Y + hy * 0.7;
+          }
+        } else {
+          robot.group.position.y = TOP_Y;
+        }
+        bursts.update(dt);
+      };
+    }
+
+    /* ============ scene registry + scissor renderer ============ */
+    var DEFS = [
+      { id: "voxelStage", build: buildHero, cam: [4.9, 3.6, 6.1], look: [0, 1.0, 0] },
+      { id: "stageProjects", build: buildProjects, cam: [4.3, 2.7, 5.3], look: [0, 1.0, 0] },
+      { id: "stageSkills", build: buildSkills, cam: [3.9, 2.5, 4.9], look: [-0.2, 0.95, 0] },
+      { id: "stageJourney", build: buildJourney, cam: [4.6, 3.2, 5.6], look: [0, 1.0, 0] },
+      { id: "stageCerts", build: buildCerts, cam: [4.0, 2.6, 5.0], look: [0.1, 1.0, 0] },
+      { id: "stageContact", build: buildContact, cam: [4.4, 2.9, 5.6], look: [0, 1.05, 0] }
+    ];
+    var scenes = [];
+    DEFS.forEach(function(def){
+      var el = document.getElementById(def.id);
+      if (!el) return;
+      var S = {
+        id: def.id, el: el,
+        scene: new THREE.Scene(),
+        camera: new THREE.PerspectiveCamera(40, 1.4, 0.1, 80),
+        camBase: new THREE.Vector3(def.cam[0], def.cam[1], def.cam[2]),
+        look: new THREE.Vector3(def.look[0], def.look[1], def.look[2]),
+        visible: false, camX: 0, camY: 0,
+        interactives: [], update: null, primary: null, onKind: null
+      };
+      S.camera.position.copy(S.camBase);
+      def.build(S);
+      scenes.push(S);
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function(es){ S.visible = es[0].isIntersecting; }, { threshold: 0.02 }).observe(el);
+      } else S.visible = true;
+      el.addEventListener("keydown", function(e){
+        if ((e.key === "Enter" || e.key === " ") && S.primary) { e.preventDefault(); S.primary(); }
+      });
+    });
+
+    /* pointer tracking (all scenes, cheap) */
+    var pointerNX = 0, pointerNY = 0;
+    if (!reducedMotion) {
+      window.addEventListener("pointermove", function(e){
+        pointerNX = (e.clientX / window.innerWidth - 0.5) * 2;
+        pointerNY = (e.clientY / window.innerHeight - 0.5) * 2;
+      }, { passive: true });
+    }
+
+    /* click raycasting per scene slot */
+    var raycaster = new THREE.Raycaster();
+    function kindOf(obj){
+      var o = obj;
+      while (o) { if (o.userData && o.userData.kind) return o.userData.kind; o = o.parent; }
+      return null;
+    }
+    window.addEventListener("pointerdown", function(e){
+      if (reducedMotion) return;
+      if (e.target.closest && e.target.closest("a, button, input, textarea, select")) return;
+      for (var i = 0; i < scenes.length; i++) {
+        var S = scenes[i];
+        var r = S.el.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) continue;
+        var ndc = new THREE.Vector2(
+          ((e.clientX - r.left) / r.width) * 2 - 1,
+          -(((e.clientY - r.top) / r.height) * 2 - 1));
+        raycaster.setFromCamera(ndc, S.camera);
+        var roots = S.interactives.map(function(x){ return x.root; });
+        var hits = raycaster.intersectObjects(roots, true);
+        if (hits.length) {
+          var kind = kindOf(hits[0].object);
+          if (kind && S.onKind) S.onKind(kind, hits[0].point);
+        }
+        break;
+      }
+    });
+
+    var lastNow = 0;
+    function renderAll(t, dt, now){
+      var codeVisible = false;
+      scenes.forEach(function(S){
+        if (!S.visible) return;
+        var r = S.el.getBoundingClientRect();
+        if (r.bottom < -50 || r.top > window.innerHeight + 50 || r.width < 10) return;
+        if (S.id === "voxelStage" || S.id === "stageSkills" || S.id === "stageContact") codeVisible = true;
+        var x = Math.round(r.left), y = Math.round(window.innerHeight - r.bottom);
+        var w = Math.round(r.width), h = Math.round(r.height);
+        renderer.setViewport(x, y, w, h);
+        renderer.setScissor(x, y, w, h);
+        var aspect = w / h;
+        if (Math.abs(aspect - S.camera.aspect) > 0.01) {
+          S.camera.aspect = aspect;
+          S.camera.updateProjectionMatrix();
+        }
+        if (S.update) S.update(t, dt, now);
+        S.camera.position.x += ((S.camBase.x + pointerNX * 0.5 + (S.camX || 0)) - S.camera.position.x) * 0.05;
+        S.camera.position.y += ((S.camBase.y - pointerNY * 0.25 + (S.camY || 0)) - S.camera.position.y) * 0.05;
+        S.camera.lookAt(S.look);
+        renderer.render(S.scene, S.camera);
+      });
+      if (codeVisible) drawCode(now);
+      renderer.setScissorTest(false);
     }
 
     if (reducedMotion) {
-      renderFrame(1200); /* one static frame, no loop */
-      drawCode(1200);
-      renderer.render(scene, camera);
+      renderAll(1200, 0.016, performance.now());
+      var resizeTimer = null;
+      window.addEventListener("resize", function(){
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function(){ renderAll(1200, 0.016, performance.now()); }, 180);
+      });
       return;
     }
     var lastTs = 0;
     (function loop(ts){
       requestAnimationFrame(loop);
-      if (!stageVisible || document.hidden) return;
+      if (document.hidden) return;
       if (ts - lastTs < 33) return;
+      var dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
       lastTs = ts;
-      renderFrame(ts);
+      renderAll(ts, dt, ts);
     })(0);
   }
 };
