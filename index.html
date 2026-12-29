@@ -1223,7 +1223,7 @@ window.__voxelBoot = function(){
       skin: lam(skinT), hair: lam(hairT), shirt: lam(shirtT), pants: lam(pantsT), shoe: lam(shoeT),
       wood: lam(woodT), dark: plain(0x232528), frame: plain(0x1c1e22), botLight: plain(0xc7ccd1),
       botGray: plain(0x9aa0a6), botDark: plain(0x3a3d42), white: plain(0xe8dcc0), terra: plain(0xc97e63),
-      goldPhong: new THREE.MeshPhongMaterial({ color: 0xc9a86a, specular: 0xfff2cc, shininess: 55 })
+      goldPhong: new THREE.MeshPhongMaterial({ color: 0xc9a86a, specular: 0xfff2cc, shininess: 55, emissive: 0x5a3d10 })
     };
     var grassMats = [M.grassSide, M.grassSide, M.grassTop, M.dirt, M.grassSide, M.grassSide];
     var blockGeo = new THREE.BoxGeometry(1, 1, 1);
@@ -1918,7 +1918,7 @@ window.__voxelBoot = function(){
       }
       S.scene.add(ground);
       var rk = makeRocket(1.7);
-      rk.group.position.set(-0.9, TOP_Y, -0.3);
+      rk.group.position.set(-1.2, TOP_Y, 0.6);
       S.scene.add(rk.group);
       /* crates */
       var crate1 = box(S.scene, 0.8, 0.8, 0.8, M.wood, 1.5, TOP_Y + 0.4, -0.5);
@@ -2029,7 +2029,7 @@ window.__voxelBoot = function(){
       desk.rotation.y = 0.5;
       S.scene.add(desk);
       var coder = makeMiner({});
-      coder.group.position.set(-1.08, TOP_Y + 0.34, 1.06);
+      coder.group.position.set(-0.49, 0.30, 0.79);
       coder.group.rotation.y = Math.PI + 0.5;
       coder.legL.rotation.x = -1.35; coder.legR.rotation.x = -1.35;
       S.scene.add(coder.group);
@@ -2067,7 +2067,7 @@ window.__voxelBoot = function(){
         coder.armR.rotation.x = -1.12 + Math.sin(elapsed * speed + Math.PI) * 0.09;
         coder.headPivot.rotation.x = 0.22;
         coder.headPivot.rotation.y = Math.sin(elapsed * 0.8) * 0.08;
-        coder.group.position.y = TOP_Y + 0.34 + Math.sin(elapsed * (boost ? 6 : 2.2)) * 0.012;
+        coder.group.position.y = 0.30 + Math.sin(elapsed * (boost ? 6 : 2.2)) * 0.012;
         blinkUpdate(coder, now);
         robot.headPivot.rotation.y = Math.sin(elapsed * 0.7 + 2) * 0.35;
         robot.armR.rotation.z = 2.5 + Math.sin(elapsed * 1.8) * 0.12;
@@ -2268,7 +2268,8 @@ window.__voxelBoot = function(){
       }
       S.scene.add(ground);
       var sign = makeSign("LET'S BUILD", 2.3, 0.72);
-      sign.position.set(0, TOP_Y, -1.35);
+      sign.position.set(0, TOP_Y, -1.7);
+      sign.scale.setScalar(1.25);
       S.scene.add(sign);
       /* laptop */
       var laptop = new THREE.Group();
@@ -2303,7 +2304,7 @@ window.__voxelBoot = function(){
       miner.group.rotation.y = 0.6;
       S.scene.add(miner.group);
       var robot = makeRobot(false);
-      robot.group.position.set(1.15, TOP_Y, 0.3);
+      robot.group.position.set(1.35, TOP_Y, 0.55);
       robot.group.rotation.y = -0.55;
       S.scene.add(robot.group);
       var P = Object.assign(newRigState(), { hopStart: -1 });
@@ -2354,7 +2355,7 @@ window.__voxelBoot = function(){
     var DEFS = [
       { id: "voxelStage", build: buildHero, cam: [4.9, 3.6, 6.1], look: [0, 1.0, 0] },
       { id: "stageProjects", build: buildProjects, cam: [4.3, 2.7, 5.3], look: [0, 1.0, 0] },
-      { id: "stageSkills", build: buildSkills, cam: [3.9, 2.5, 4.9], look: [-0.2, 0.95, 0] },
+      { id: "stageSkills", build: buildSkills, cam: [3.3, 2.3, 4.3], look: [-0.3, 0.95, 0.2] },
       { id: "stageJourney", build: buildJourney, cam: [4.6, 3.2, 5.6], look: [0, 1.0, 0] },
       { id: "stageCerts", build: buildCerts, cam: [4.0, 2.6, 5.0], look: [0.1, 1.0, 0] },
       { id: "stageContact", build: buildContact, cam: [4.4, 2.9, 5.6], look: [0, 1.05, 0] }
