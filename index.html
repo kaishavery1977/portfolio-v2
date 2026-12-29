@@ -2300,11 +2300,11 @@ window.__voxelBoot = function(){
       heart.position.set(0, TOP_Y + 2.35, -1.1);
       S.scene.add(heart);
       var miner = makeMiner({});
-      miner.group.position.set(-1.05, TOP_Y, 0.35);
+      miner.group.position.set(-1.25, TOP_Y, 0.5);
       miner.group.rotation.y = 0.6;
       S.scene.add(miner.group);
       var robot = makeRobot(false);
-      robot.group.position.set(1.35, TOP_Y, 0.55);
+      robot.group.position.set(1.55, TOP_Y, 0.75);
       robot.group.rotation.y = -0.55;
       S.scene.add(robot.group);
       var P = Object.assign(newRigState(), { hopStart: -1 });
@@ -2355,7 +2355,7 @@ window.__voxelBoot = function(){
     var DEFS = [
       { id: "voxelStage", build: buildHero, cam: [4.9, 3.6, 6.1], look: [0, 1.0, 0] },
       { id: "stageProjects", build: buildProjects, cam: [4.3, 2.7, 5.3], look: [0, 1.0, 0] },
-      { id: "stageSkills", build: buildSkills, cam: [3.3, 2.3, 4.3], look: [-0.3, 0.95, 0.2] },
+      { id: "stageSkills", build: buildSkills, cam: [3.3, 2.6, 4.3], look: [-0.3, 0.8, 0.2] },
       { id: "stageJourney", build: buildJourney, cam: [4.6, 3.2, 5.6], look: [0, 1.0, 0] },
       { id: "stageCerts", build: buildCerts, cam: [4.0, 2.6, 5.0], look: [0.1, 1.0, 0] },
       { id: "stageContact", build: buildContact, cam: [4.4, 2.9, 5.6], look: [0, 1.05, 0] }
