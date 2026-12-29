@@ -295,7 +295,13 @@ main section{padding:84px 0 0}
   display:flex;flex-direction:column;justify-content:center;padding-top:84px;
 }
 .reel-track{display:flex;gap:20px;padding:0 4vw;will-change:transform;width:max-content}
-.reel-panel{flex:0 0 min(880px,84vw);position:relative}
+.reel-panel{
+  flex:0 0 min(880px,84vw);position:relative;
+  background:var(--glass-bg);border:1px solid var(--line);border-radius:22px;padding:20px;
+  backdrop-filter:blur(14px) saturate(145%);-webkit-backdrop-filter:blur(14px) saturate(145%);
+  box-shadow:0 24px 54px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
+}
+.reel-panel.intro-panel,.reel-panel.end-panel{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
 .reel-panel.intro-panel{flex-basis:min(500px,84vw)}
 .reel-panel.end-panel{flex-basis:min(480px,84vw)}
 .panel-ghost{
@@ -404,7 +410,7 @@ main section{padding:84px 0 0}
   transition:background .3s;
 }
 .cert-row:first-of-type{border-top:1px solid rgba(232,220,192,.1)}
-.cert-row:hover{background:rgba(255,255,255,.025)}
+.cert-row:hover{background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.015));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .cert-row.cert-hide{display:none}
 .cert-idx{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.08em}
 .cert-main{min-width:0}
@@ -1138,6 +1144,7 @@ window.__voxelBoot = function(){
     var skinT = tex64(function(g){ speckle(g, 64, 64, "#d9a066", ["#d29a5e", "#e2ab72", "#c98e5f"], 50); });
     var hairT = tex64(function(g){ speckle(g, 64, 64, "#4a3520", ["#3d2c19", "#574026"], 160); });
     var shirtT = tex64(function(g){ speckle(g, 64, 64, "#2fa8a0", ["#2a9a92", "#35b8ad", "#278a83"], 140); });
+    var hoodieT = tex64(function(g){ speckle(g, 64, 64, "#5558a8", ["#4b4e96", "#6164ba", "#43468a"], 140); });
     var pantsT = tex64(function(g){ speckle(g, 64, 64, "#3b4a8f", ["#34427e", "#43539e", "#2f3a74"], 140); });
     var shoeT = tex64(function(g){ speckle(g, 64, 64, "#4c4c4c", ["#424242", "#585858"], 120); });
     var woodT = tex64(function(g){
@@ -1220,7 +1227,7 @@ window.__voxelBoot = function(){
     function plain(color){ return new THREE.MeshLambertMaterial({ color: color }); }
     var M = {
       grassTop: lam(grassTopT), grassSide: lam(grassSideT), dirt: lam(dirtT), stone: lam(stoneT),
-      skin: lam(skinT), hair: lam(hairT), shirt: lam(shirtT), pants: lam(pantsT), shoe: lam(shoeT),
+      skin: lam(skinT), hair: lam(hairT), shirt: lam(shirtT), hoodie: lam(hoodieT), pants: lam(pantsT), shoe: lam(shoeT),
       wood: lam(woodT), dark: plain(0x232528), frame: plain(0x1c1e22), botLight: plain(0xc7ccd1),
       botGray: plain(0x9aa0a6), botDark: plain(0x3a3d42), white: plain(0xe8dcc0), terra: plain(0xc97e63),
       goldPhong: new THREE.MeshPhongMaterial({ color: 0xc9a86a, specular: 0xfff2cc, shininess: 55, emissive: 0x5a3d10 })
@@ -1254,12 +1261,12 @@ window.__voxelBoot = function(){
       function makeLeg(sideX){
         var pivot = new THREE.Group();
         pivot.position.set(sideX, 0.72, 0);
-        var leg = box(pivot, 0.38, 0.72, 0.42, M.pants, 0, -0.36, 0);
-        var shoe = box(pivot, 0.4, 0.16, 0.52, M.shoe, 0, -0.64, 0.05);
+        var leg = box(pivot, 0.38, 0.72, 0.42, o.legMat || M.pants, 0, -0.36, 0);
+        var shoe = box(pivot, 0.4, 0.16, 0.52, o.shoeMat || M.shoe, 0, -0.64, 0.05);
         return pivot;
       }
       var legL = makeLeg(-0.21), legR = makeLeg(0.21);
-      var torso = box(group, 0.92, 0.78, 0.48, M.shirt, 0, 1.11, 0);
+      var torso = box(group, 0.92, 0.78, 0.48, o.torsoMat || M.shirt, 0, 1.11, 0);
       if (o.backpack) {
         box(group, 0.6, 0.55, 0.22, M.terra, 0, 1.12, -0.35);
         box(group, 0.62, 0.14, 0.24, M.dark, 0, 1.42, -0.35);
@@ -1267,7 +1274,7 @@ window.__voxelBoot = function(){
       function makeArm(sideX){
         var pivot = new THREE.Group();
         pivot.position.set(sideX, 1.47, 0);
-        box(pivot, 0.34, 0.55, 0.42, M.shirt, 0, -0.275, 0);
+        box(pivot, 0.34, 0.55, 0.42, o.sleeveMat || M.shirt, 0, -0.275, 0);
         box(pivot, 0.34, 0.26, 0.42, M.skin, 0, -0.68, 0);
         return pivot;
       }
@@ -1290,6 +1297,54 @@ window.__voxelBoot = function(){
       head.position.y = 0.46;
       head.castShadow = true;
       headPivot.add(head);
+      if (o.helmet) {
+        var dome = new THREE.Mesh(new THREE.SphereGeometry(0.68, 20, 14),
+          new THREE.MeshPhongMaterial({ color: 0xbcd8ff, transparent: true, opacity: 0.22, shininess: 90, specular: 0xffffff }));
+        dome.position.y = 0.46;
+        headPivot.add(dome);
+        var collar = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.07, 8, 20), M.white);
+        collar.rotation.x = Math.PI / 2;
+        collar.position.y = 0.04;
+        headPivot.add(collar);
+      }
+      if (o.headphones) {
+        var band = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.07, 8, 20, Math.PI), M.dark);
+        band.position.y = 0.52;
+        headPivot.add(band);
+        [-0.58, 0.58].forEach(function(ex){
+          box(headPivot, 0.16, 0.3, 0.24, M.dark, ex, 0.42, 0);
+          box(headPivot, 0.05, 0.12, 0.12, M.terra, ex + (ex > 0 ? 0.1 : -0.1), 0.42, 0);
+        });
+      }
+      if (o.hat === "grad") {
+        box(headPivot, 0.88, 0.07, 0.88, M.dark, 0, 0.96, 0);
+        box(headPivot, 0.05, 0.24, 0.05, M.goldPhong, 0.4, 0.82, 0.15);
+      } else if (o.hat === "explorer") {
+        var brim = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.64, 0.05, 16), plain(0x8a6a44));
+        brim.position.y = 0.9; brim.castShadow = true;
+        headPivot.add(brim);
+        var crown = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.3, 12), plain(0x8a6a44));
+        crown.position.y = 1.07; crown.castShadow = true;
+        headPivot.add(crown);
+      } else if (o.hat === "cap") {
+        box(headPivot, 0.74, 0.22, 0.74, M.goldPhong, 0, 0.98, -0.04);
+        box(headPivot, 0.6, 0.05, 0.32, M.goldPhong, 0, 0.9, 0.48);
+      }
+      if (o.prop === "lantern") {
+        var lant = new THREE.Group();
+        box(lant, 0.17, 0.24, 0.17, M.dark, 0, 0, 0);
+        var glowCore = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.15, 0.1),
+          new THREE.MeshBasicMaterial({ color: 0xffb347 }));
+        lant.add(glowCore);
+        var lantLight = new THREE.PointLight(0xffa94d, 0.55, 3.5, 2);
+        lant.add(lantLight);
+        lant.position.set(0, -0.85, 0.12);
+        armL.add(lant);
+      }
+      if (o.prop === "cert") {
+        var certProp = box(armR, 0.52, 0.38, 0.04, M.white, 0, -0.85, 0.1);
+        certProp.rotation.x = -0.3;
+      }
       group.add(legL); group.add(legR); group.add(armL); group.add(armR); group.add(headPivot);
       return { group: group, legL: legL, legR: legR, armL: armL, armR: armR,
         headPivot: headPivot, faceMat: faceMat, torso: torso };
@@ -1929,7 +1984,7 @@ window.__voxelBoot = function(){
       sign.position.set(0.9, TOP_Y, -1.35);
       sign.rotation.y = 0.35;
       S.scene.add(sign);
-      var miner = makeMiner({ pickaxe: true });
+      var miner = makeMiner({ torsoMat: M.white, sleeveMat: M.white, legMat: plain(0xd8d2c4), shoeMat: M.terra, helmet: true });
       miner.group.position.set(0.9, TOP_Y, 0.9);
       miner.group.rotation.y = 0.5;
       S.scene.add(miner.group);
@@ -2028,7 +2083,7 @@ window.__voxelBoot = function(){
       desk.position.set(-0.7, TOP_Y, 0.2);
       desk.rotation.y = 0.5;
       S.scene.add(desk);
-      var coder = makeMiner({});
+      var coder = makeMiner({ torsoMat: M.hoodie, sleeveMat: M.hoodie, headphones: true });
       coder.group.position.set(-0.49, 0.30, 0.79);
       coder.group.rotation.y = Math.PI + 0.5;
       coder.legL.rotation.x = -1.35; coder.legR.rotation.x = -1.35;
@@ -2104,7 +2159,7 @@ window.__voxelBoot = function(){
       }
       var tc1 = makeTorch(); tc1.group.position.set(-2.15, TOP_Y - 0.36, 0.55); S.scene.add(tc1.group);
       var tc2 = makeTorch(); tc2.group.position.set(2.15, stepTops[5].y, 0.55); S.scene.add(tc2.group);
-      var miner = makeMiner({ backpack: true });
+      var miner = makeMiner({ backpack: true, hat: "explorer", prop: "lantern" });
       S.scene.add(miner.group);
       var P = Object.assign(newRigState(), { idx: 0, dir: 1, pauseUntil: 0, phase: 0, hopStart: -1, yaw: Math.PI / 2 });
       miner.group.position.set(stepTops[0].x, stepTops[0].y, 0);
@@ -2211,12 +2266,11 @@ window.__voxelBoot = function(){
         S.scene.add(sp);
         sparkles.push({ mesh: sp, ph: si * 0.85, r: 0.7 + Math.random() * 0.35, h: 0.4 + Math.random() * 0.9 });
       }
-      var miner = makeMiner({});
+      var miner = makeMiner({ hat: "grad", prop: "cert" });
       miner.group.position.set(-0.85, TOP_Y, 0.55);
       miner.group.rotation.y = 0.85;
       S.scene.add(miner.group);
-      var cert = box(miner.armR, 0.52, 0.38, 0.04, M.white, 0, -0.85, 0.1);
-      cert.rotation.x = -0.3;
+      /* certificate prop comes from the factory (prop: "cert") */
       var P = Object.assign(newRigState(), { hopStart: -1 });
       S.interactives = [ { root: miner.group, kind: "miner" }, { root: ground, kind: "ground" } ];
       S.primary = function(){ doCheer(); };
@@ -2299,7 +2353,7 @@ window.__voxelBoot = function(){
       });
       heart.position.set(0, TOP_Y + 2.35, -1.1);
       S.scene.add(heart);
-      var miner = makeMiner({});
+      var miner = makeMiner({ hat: "cap" });
       miner.group.position.set(-1.25, TOP_Y, 0.5);
       miner.group.rotation.y = 0.6;
       S.scene.add(miner.group);
@@ -2747,10 +2801,9 @@ window.__voxelBoot = function(){
     var cx = cv.getContext("2d");
     var W = 0, H = 0;
     function size(){
-      var dpr = Math.min(1.5, window.devicePixelRatio || 1);
       W = window.innerWidth; H = window.innerHeight;
-      cv.width = W * dpr; cv.height = H * dpr;
-      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cv.width = Math.round(W * 0.5); cv.height = Math.round(H * 0.5);
+      cx.setTransform(0.5, 0, 0, 0.5, 0, 0);
     }
     size();
     window.addEventListener("resize", size);
@@ -2776,7 +2829,7 @@ window.__voxelBoot = function(){
     if (reduced || isCoarse) { draw(1200); return; } /* static frame: battery + motion safety */
     var last = 0;
     (function loop(ts){
-      if (ts - last > 33) { last = ts; draw(ts); } /* ~30fps is plenty for slow drift */
+      if (ts - last > 45) { last = ts; draw(ts); } /* ~22fps is plenty for slow drift */
       requestAnimationFrame(loop);
     })(0);
   })();
@@ -2792,35 +2845,47 @@ window.__voxelBoot = function(){
   var reelProgressFill = document.getElementById("reelProgressFill");
   var reelCount = document.getElementById("reelCount");
   var reelPanels = reelTrack ? reelTrack.children : [];
+  var heroGridEl = document.querySelector(".hero-grid");
   var lastY = window.scrollY;
 
   function pinActive(){ return !reduced && desktopMQ.matches; }
-  function reelMetrics(){
+  var reelCache = null;
+  var journeyCache = null;
+  function measureReel(){
+    if (!reelWrap || !reelTrack) return;
     var rect = reelWrap.getBoundingClientRect();
-    var wrapTop = rect.top + window.scrollY;
-    var total = reelWrap.offsetHeight - window.innerHeight;
+    var total = Math.max(1, reelWrap.offsetHeight - window.innerHeight);
     var maxShift = Math.max(0, reelTrack.scrollWidth - window.innerWidth);
-    return { wrapTop: wrapTop, total: Math.max(1, total), maxShift: maxShift };
+    var shifts = [];
+    for (var i = 0; i < reelPanels.length; i++) {
+      var s = reelTrack.offsetLeft + reelPanels[i].offsetLeft + reelPanels[i].offsetWidth / 2 - window.innerWidth / 2;
+      shifts.push(Math.max(0, Math.min(maxShift, s)));
+    }
+    reelCache = { wrapTop: rect.top + window.scrollY, total: total, maxShift: maxShift, shifts: shifts };
+  }
+  function measureJourney(){
+    if (!journeyRail) return;
+    var rect = journeyRail.getBoundingClientRect();
+    journeyCache = { top: rect.top + window.scrollY, height: Math.max(1, rect.height) };
   }
   function reelGoTo(index, instant){
     if (!pinActive()) return;
+    if (!reelCache) measureReel();
+    var m = reelCache;
     index = Math.max(0, Math.min(reelPanels.length - 1, index));
-    var m = reelMetrics();
-    var panel = reelPanels[index];
-    var shift = panel.offsetLeft + panel.offsetWidth / 2 - window.innerWidth / 2;
-    var p = m.maxShift > 0 ? shift / m.maxShift : 0;
-    p = Math.max(0, Math.min(1, p));
+    var p = m.maxShift > 0 ? m.shifts[index] / m.maxShift : 0;
     window.scrollTo({ top: m.wrapTop + p * m.total, behavior: instant ? "auto" : "smooth" });
   }
   function currentPanel(){
-    if (!reelPanels.length) return 0;
-    var vw = window.innerWidth;
+    if (!reelCache || !reelPanels.length) return 0;
+    var y = window.scrollY;
+    var p = Math.min(1, Math.max(0, (y - reelCache.wrapTop) / reelCache.total));
+    var target = p * reelCache.maxShift;
     var best = 0, bestD = Infinity;
-    for (var i = 0; i < reelPanels.length; i++) {
-      var r = reelPanels[i].getBoundingClientRect();
-      var c = r.left + r.width / 2 - vw / 2;
-      if (Math.abs(c) < bestD) { bestD = Math.abs(c); best = i; }
-    }
+    reelCache.shifts.forEach(function(sv, iv){
+      var dd = Math.abs(sv - target);
+      if (dd < bestD) { bestD = dd; best = iv; }
+    });
     return best;
   }
   function onScrollFrame(){
@@ -2833,20 +2898,33 @@ window.__voxelBoot = function(){
     lastY = y;
     var docH = document.documentElement.scrollHeight - window.innerHeight;
     if (filmFill) filmFill.style.transform = "scaleY(" + (docH > 0 ? Math.min(1, y / docH) : 0) + ")";
-    if (journeyFill && journeyRail) {
-      var jr = journeyRail.getBoundingClientRect();
-      var jp = Math.min(1, Math.max(0, (window.innerHeight * 0.75 - jr.top) / Math.max(1, jr.height)));
+    if (journeyFill && journeyCache) {
+      var jp = Math.min(1, Math.max(0, (y + window.innerHeight * 0.75 - journeyCache.top) / journeyCache.height));
       journeyFill.style.transform = "scaleY(" + jp + ")";
+    }
+    if (heroGridEl) {
+      if (y < window.innerHeight) {
+        heroGridEl.style.transform = "translateY(" + (y * 0.12).toFixed(1) + "px)";
+        heroGridEl.style.opacity = String(1 - Math.min(1, y / window.innerHeight) * 0.3);
+      } else if (heroGridEl.style.transform) {
+        heroGridEl.style.transform = "";
+        heroGridEl.style.opacity = "";
+      }
     }
     if (reelWrap && reelTrack) {
       if (pinActive()) {
-        var m = reelMetrics();
+        if (!reelCache) measureReel();
+        var m = reelCache;
         var p = Math.min(1, Math.max(0, (y - m.wrapTop) / m.total));
         reelTrack.style.transform = "translateX(" + (-p * m.maxShift).toFixed(1) + "px)";
         if (reelProgressFill) reelProgressFill.style.transform = "scaleX(" + p + ")";
-        if (reelCount) {
-          var idx = currentPanel() + 1;
-          reelCount.textContent = ("0" + idx).slice(-2) + " / 0" + reelPanels.length;
+        if (reelCount && m.shifts.length) {
+          var target = p * m.maxShift, bestI = 0, bestD2 = Infinity;
+          m.shifts.forEach(function(sv, iv){
+            var dd = Math.abs(sv - target);
+            if (dd < bestD2) { bestD2 = dd; bestI = iv; }
+          });
+          reelCount.textContent = ("0" + (bestI + 1)).slice(-2) + " / 0" + reelPanels.length;
         }
       } else if (reelTrack.style.transform) {
         reelTrack.style.transform = "";
@@ -2857,7 +2935,15 @@ window.__voxelBoot = function(){
   window.addEventListener("scroll", function(){
     if (!ticking) { ticking = true; requestAnimationFrame(function(){ ticking = false; onScrollFrame(); }); }
   }, {passive: true});
-  window.addEventListener("resize", onScrollFrame);
+  var resizeMeasureTimer = null;
+  window.addEventListener("resize", function(){
+    onScrollFrame();
+    clearTimeout(resizeMeasureTimer);
+    resizeMeasureTimer = setTimeout(function(){ measureReel(); measureJourney(); onScrollFrame(); }, 160);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function(){ measureReel(); measureJourney(); onScrollFrame(); });
+  }
   onScrollFrame();
 
   /* reel controls: buttons, arrows, focus tracking */
